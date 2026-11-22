@@ -70,13 +70,13 @@ internal sealed class EnemyTileHandler : ILevelTileHandler
                 enemies.Add(
                     new Podoboo(
                         spriteFactory.Create("enemies", "podoboo"),
-                        position, -1000f));
+                        position));
                 return true;
             case "Pb":
                 enemies.Add(
                     new Podoboo(
                         spriteFactory.Create("enemies", "podoboo"),
-                        position, -800f));
+                        position));
                 return true;
             case "Pk":
                 enemies.Add(
