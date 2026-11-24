@@ -32,6 +32,7 @@ public sealed class PhysicsEngine
         ResolveTerrainCollisions(entities, previousBounds);
         ResolveProjectileInteractions(entities, previousBounds);
         ResolvePlayerInteractions(entities, previousBounds);
+        ResolveEnemyInteractions(entities, previousBounds);
     }
 
     private Dictionary<ICollider, Box?> UpdateBodies(GameEntities entities, float deltaTime)
@@ -64,6 +65,22 @@ public sealed class PhysicsEngine
         }
 
         return previousBounds;
+    }
+
+    //Resolve enemy-enemy collisions (koopa shells)
+    private static void ResolveEnemyInteractions(GameEntities entities,
+        Dictionary<ICollider, Box?> previousBounds)
+    {
+        foreach (var enemy in entities.Enemies.Distinct().ToArray())
+        {
+            foreach (var otherEnemy in entities.Enemies.Distinct().ToArray())
+            {
+                if (enemy == otherEnemy)
+                    continue;
+
+                ResolveCollision(enemy, otherEnemy, previousBounds);
+            }
+        }
     }
 
     // Resolve moving bodies against solid terrain and top-only platforms.

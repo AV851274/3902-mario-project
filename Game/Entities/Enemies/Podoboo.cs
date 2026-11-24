@@ -59,6 +59,11 @@ public class Podoboo : EnemyBase
         return;
     }
 
+    public override void HitByShell()
+    {
+        return;
+    }
+
     public override void Stomp()
     {
         if (DefeatedByFireball)

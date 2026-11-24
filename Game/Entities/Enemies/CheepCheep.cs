@@ -8,10 +8,10 @@ namespace Mario.Game.Entities.Enemies;
 
 public class CheepCheep : EnemyBase
 {
-    public override bool IsDefeated => StruckByFireball;
+    public override bool IsDefeated => StruckByFireball || DefeatedByShell;
     public override bool canBeStomped => false;
     public override ICollider.BlockingModes BlockingMode => ICollider.BlockingModes.ThroughWalls;
-    public override float GravityScale => StruckByFireball ? 0.2f : 0f;
+    public override float GravityScale => IsDefeated ? 0.2f : 0f;
     private float SwimSpeed = 60f;
     private const int Size = 40;
     private const float bobHeight = 7f;

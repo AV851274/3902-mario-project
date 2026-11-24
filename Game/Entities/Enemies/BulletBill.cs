@@ -13,7 +13,7 @@ public class BulletBill : EnemyBase
     private bool isStomped;
     private float flightTime;
     public override float GravityScale => IsDefeated ? 1f : 0f;
-    public override bool IsDefeated => isStomped;
+    public override bool IsDefeated => isStomped || DefeatedByShell;
     public override ICollider.BlockingModes BlockingMode => ICollider.BlockingModes.ThroughWalls;
     public bool IsSpawning => flightTime < 0.5f;
 

@@ -32,7 +32,7 @@ public class Lakitu : EnemyBase, IPlayerFollower
 
     private bool wasEggThrown = false;
 
-    public override float GravityScale => DefeatedByFireball ? 1f : 0f;
+    public override float GravityScale => IsDefeated ? 1f : 0f;
 
     public override ICollider.BlockingModes BlockingMode => ICollider.BlockingModes.ThroughWalls;
 
@@ -56,7 +56,7 @@ public class Lakitu : EnemyBase, IPlayerFollower
         SpriteEffects effects = facingDirection == Direction.Right
             ? SpriteEffects.FlipHorizontally
             : SpriteEffects.None;
-        if (DefeatedByFireball)
+        if (IsDefeated)
             effects |= SpriteEffects.FlipVertically;
 
         sprite.Draw(spriteBatch, Position, effects: effects);
@@ -64,7 +64,7 @@ public class Lakitu : EnemyBase, IPlayerFollower
 
     public override void Update(GameTime gameTime)
     {
-        if (DefeatedByFireball)
+        if (IsDefeated)
         {
             sprite.UpdateAnimation(gameTime);
             return;
@@ -127,6 +127,8 @@ public class Lakitu : EnemyBase, IPlayerFollower
     public override void Stomp()
     {
         if (DefeatedByFireball)
+            return;
+        if (DefeatedByShell)
             return;
 
         base.HitByFireball();

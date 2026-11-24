@@ -45,6 +45,9 @@ public class BuzzyBeetle : EnemyBase
             ? SpriteEffects.FlipHorizontally
             : SpriteEffects.None;
 
+        if (DefeatedByShell)
+            effects |= SpriteEffects.FlipVertically;
+
         sprite.Draw(spriteBatch, Position, effects: effects);
     }
 
@@ -64,7 +67,7 @@ public class BuzzyBeetle : EnemyBase
 
     public override void Stomp()
     {
-        if (DefeatedByFireball)
+        if (DefeatedByFireball || DefeatedByShell)
             return;
 
         if (!isStomped)
@@ -83,6 +86,21 @@ public class BuzzyBeetle : EnemyBase
         {
             isKicked = false;
             Velocity = new Vector2(0f, Velocity.Y);
+        }
+    }
+
+    public override void OnCollision(CollisionEvent collision)
+    {
+        // Only reverse while approaching, even if several blocks notify contact.
+        if (collision.Other is IBlock && collision.Normal.X != 0f &&
+            Vector2.Dot(collision.RelativeVelocityBefore, collision.Normal) < 0f)
+        {
+            OnWallBounce(collision.RelativeVelocityBefore.X);
+        }
+
+        if (isKicked && collision.Other is IEnemy enemy)
+        {
+            enemy.HitByShell();
         }
     }
 

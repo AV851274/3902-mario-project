@@ -36,7 +36,7 @@ public class Spiny : EnemyBase
             ? SpriteEffects.FlipHorizontally
             : SpriteEffects.None;
 
-            if (DefeatedByFireball)
+            if (IsDefeated)
             effects |= SpriteEffects.FlipVertically;
 
         sprite.Draw(spriteBatch, Position, effects: effects);

@@ -32,6 +32,9 @@ public abstract class StaticEnemyBase : IEnemy
     public abstract void Update(GameTime gameTime);
     public abstract void Draw(SpriteBatch spriteBatch);
     public abstract void Stomp();
+    public virtual void HitByShell() //Static: do nothing
+    {
+    }
 
     public virtual void HitByFireball()
     {

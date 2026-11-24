@@ -17,4 +17,5 @@ public interface IEnemy : IGameObject, ICollider
 
     void Stomp();
     void HitByFireball();
+    void HitByShell();
 }
