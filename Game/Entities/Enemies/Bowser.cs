@@ -18,6 +18,7 @@ public class Bowser : EnemyBase
     public override bool canBeStomped => false;
 
     private bool isActive = true;
+    private int HP = 9;
 
     private Direction facingDirection = Direction.Left;
 
@@ -26,7 +27,7 @@ public class Bowser : EnemyBase
         get { return facingDirection; }
     }
 
-    public override bool IsDefeated => base.IsDefeated;
+    public override bool IsDefeated => HP <= 0;
 
 
 
@@ -117,5 +118,31 @@ public class Bowser : EnemyBase
     public override void Stomp()
     {
         return;
+    }
+
+    public override void HitByFireball()
+    {
+        if (IsDefeated)
+            return;
+
+        HP--;
+        if (IsDefeated)
+        {
+            Velocity = new Vector2(0f, -200f);
+            IsOnGround = false;
+        }
+    }
+
+    public override void HitByShell()
+    {
+        if (IsDefeated)
+            return;
+
+        HP -= 3;
+        if (IsDefeated)
+        {
+            Velocity = new Vector2(0f, -200f);
+            IsOnGround = false;
+        }
     }
 }
