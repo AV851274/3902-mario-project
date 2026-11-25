@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Mario.Game.Entities.Blocks;
 using Mario.Game.Entities.Items;
 using Mario.Game.Interfaces;
@@ -12,7 +13,7 @@ namespace Mario.Game.State;
 internal sealed class RoomManager
 {
     private const int OverworldRoom = 0;
-    private const int UnderwaterRoom = 1;
+    private static readonly HashSet<int> UnderwaterRoom = new() { 1, 5, 6, 7 };
     private const float PipeExitOffset = 144f;
 
     private static readonly string[] RoomFiles =
@@ -31,7 +32,7 @@ internal sealed class RoomManager
     private Vector2 returnPosition;
 
     public int CurrentRoom { get; private set; }
-    public bool IsUnderwater => CurrentRoom == UnderwaterRoom;
+    public bool IsUnderwater => UnderwaterRoom.Contains(CurrentRoom);
 
     public int NextRoomIndex =>
         (CurrentRoom + 1) % RoomFiles.Length;
@@ -85,6 +86,6 @@ internal sealed class RoomManager
         returnPosition = playerPosition
             + new Vector2(PipeExitOffset, 0f);
 
-        return (UnderwaterRoom, null);
+        return (1, null);
     }
 }
