@@ -20,7 +20,8 @@ internal sealed class RoomManager
         "1-1.csv",
         "underwater.csv",
         "testRoom.csv",
-        "podobooCastle.csv"
+        "podobooCastle.csv",
+        "koopaClouds.csv"
     };
 
     private readonly ContentManager content;
