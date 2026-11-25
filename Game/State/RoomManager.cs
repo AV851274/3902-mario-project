@@ -21,7 +21,10 @@ internal sealed class RoomManager
         "underwater.csv",
         "testRoom.csv",
         "podobooCastle.csv",
-        "koopaClouds.csv"
+        "koopaClouds.csv",
+        "fieryOcean1.csv",
+        "fieryOcean2.csv",
+        "fieryOcean3.csv"
     };
 
     private readonly ContentManager content;
@@ -69,6 +72,13 @@ internal sealed class RoomManager
     public (int roomIndex, Vector2? spawn) GetWarpDestination(
         Vector2 playerPosition)
     {
+        if (CurrentRoom == 5)
+        {
+            return (6, null);
+        }
+        if (CurrentRoom == 6) {
+            return (7, null);
+        }
         if (IsUnderwater)
             return (OverworldRoom, returnPosition);
 
