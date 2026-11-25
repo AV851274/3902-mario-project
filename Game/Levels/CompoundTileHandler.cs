@@ -33,8 +33,35 @@ internal sealed class CompoundTileHandler : ILevelTileHandler
                 enemies.Add(
                     new FireBar(
                         spriteFactory.Create("projectiles", "fireball"),
-                        new Vector2(position.X + 12, position.Y + 12), 6));
+                        new Vector2(position.X + 12, position.Y + 12), 6, 0));
 
+                blocks.Add(
+                    blockFactory.Create(BlockType.UsedQuestion, position));
+                return true;
+            case "cFb": //clockwise Firebar
+                enemies.Add(
+                    new FireBar(
+                        spriteFactory.Create("projectiles", "fireball"),
+                        new Vector2(position.X + 12, position.Y + 12), 6, 1));
+
+                blocks.Add(
+                    blockFactory.Create(BlockType.UsedQuestion, position));
+                return true;
+            case "bFb": //big Firebar
+                enemies.Add(
+                    new FireBar(
+                        spriteFactory.Create("projectiles", "fireball"),
+                        new Vector2(position.X + 12, position.Y + 12), 12, 0));
+                        
+                blocks.Add(
+                    blockFactory.Create(BlockType.UsedQuestion, position));
+                return true;
+            case "bcFb": //clockwise and big
+                enemies.Add(
+                    new FireBar(
+                        spriteFactory.Create("projectiles", "fireball"),
+                        new Vector2(position.X + 12, position.Y + 12), 12, 1));
+                        
                 blocks.Add(
                     blockFactory.Create(BlockType.UsedQuestion, position));
                 return true;
