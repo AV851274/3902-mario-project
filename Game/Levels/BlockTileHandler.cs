@@ -107,6 +107,7 @@ internal sealed class BlockTileHandler : ILevelTileHandler
                 blocks.Add(blockFactory.Create(BlockType.CoralBlock, position));
                 return true;
             case "greyBlock":
+            case "greyBrick":
                 blocks.Add(blockFactory.Create(BlockType.GreyBlock, position));
                 return true;
             case "blueBrick":

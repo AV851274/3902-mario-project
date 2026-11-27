@@ -26,6 +26,8 @@ public sealed class BlockFactory
         switch (type)
         {
             case BlockType.Brick:
+            case BlockType.BlueBrick:
+            case BlockType.GreyBlock:
                 return new BrickBlock(sprites.Create("blocks", type), position, audio);
             case BlockType.Question:
                 return new QuestionBlock(
@@ -44,8 +46,6 @@ public sealed class BlockFactory
             case BlockType.Block:
             case BlockType.UsedQuestion:
             case BlockType.Ground:
-            case BlockType.BlueBrick:
-            case BlockType.GreyBlock:
             case BlockType.PipeTopLeft:
             case BlockType.PipeTopRight:
             case BlockType.PipeLeft:
