@@ -93,10 +93,14 @@ public class Turtle : EnemyBase
     public override void OnCollision(CollisionEvent collision)
     {
         // Only reverse while approaching, even if several blocks notify contact.
-        if (collision.Other is IBlock && collision.Normal.X != 0f &&
+        if (collision.Other is IBlock block && collision.Normal.X != 0f &&
             Vector2.Dot(collision.RelativeVelocityBefore, collision.Normal) < 0f)
         {
             OnWallBounce(collision.RelativeVelocityBefore.X);
+            if (isKicked)
+            {
+                block.Hit(true);
+            }
         }
 
         if (isKicked && collision.Other is IEnemy enemy)

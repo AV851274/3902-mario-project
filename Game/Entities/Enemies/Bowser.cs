@@ -15,6 +15,10 @@ public class Bowser : EnemyBase
     private const float JumpSpeed = -500f;
     private const int Width = 80;
     private const int Height = 80;
+    private const float fireMin = 1.5f; 
+    private const float hammerMin = 3.0f;
+    private float fireTimer = fireMin;
+    private float hammerTimer = hammerMin;
     public override bool canBeStomped => false;
 
     private bool isActive = true;
@@ -60,16 +64,20 @@ public class Bowser : EnemyBase
         if (!isActive)
             return;
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        fireTimer -= deltaTime;
+        hammerTimer -= deltaTime;
         if (!IsDefeated)
         {
-            if (Random.Shared.NextDouble() < 0.05) // 5% chance to throw a hammer each frame
+            if (Random.Shared.NextDouble() < 0.01 && hammerTimer <= 0f) // 1% chance to throw a hammer each frame
             {
                 ThrowHammer();
+                hammerTimer = hammerMin;
             }
 
-            if (Random.Shared.NextDouble() < 0.01) // 1% chance to breathe fire each frame
+            if (Random.Shared.NextDouble() < 0.01 && fireTimer <= 0f) // 1% chance to breathe fire each frame
             {
                 BreatheFire();
+                fireTimer = fireMin;
             }
 
             if (IsOnGround && Random.Shared.NextDouble() < 0.01) // 1% chance to jump each frame
