@@ -29,4 +29,6 @@ public enum BlockType
     WaterRock,
     CoralBlock,
     Wave,
+    castleGround,
+    blueCastleGround,
 }

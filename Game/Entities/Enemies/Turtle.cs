@@ -40,7 +40,7 @@ public class Turtle : EnemyBase
             ? SpriteEffects.FlipHorizontally
             : SpriteEffects.None;
 
-        if (DefeatedByFireball)
+        if (IsDefeated)
             effects |= SpriteEffects.FlipVertically;
 
         sprite.Draw(spriteBatch, Position, effects: effects);
@@ -48,7 +48,7 @@ public class Turtle : EnemyBase
 
     public override void Update(GameTime gameTime)
     {
-        if (DefeatedByFireball)
+        if (IsDefeated)
         {
             sprite.UpdateAnimation(gameTime);
             return;
@@ -68,7 +68,7 @@ public class Turtle : EnemyBase
 
     public override void Stomp()
     {
-        if (DefeatedByFireball)
+        if (IsDefeated)
             return;
 
         if (!isStomped)
@@ -87,6 +87,25 @@ public class Turtle : EnemyBase
         {
             isKicked = false;
             Velocity = new Vector2(0f, Velocity.Y);
+        }
+    }
+
+    public override void OnCollision(CollisionEvent collision)
+    {
+        // Only reverse while approaching, even if several blocks notify contact.
+        if (collision.Other is IBlock block && collision.Normal.X != 0f &&
+            Vector2.Dot(collision.RelativeVelocityBefore, collision.Normal) < 0f)
+        {
+            OnWallBounce(collision.RelativeVelocityBefore.X);
+            if (isKicked)
+            {
+                block.Hit(true);
+            }
+        }
+
+        if (isKicked && collision.Other is IEnemy enemy)
+        {
+            enemy.HitByShell();
         }
     }
 

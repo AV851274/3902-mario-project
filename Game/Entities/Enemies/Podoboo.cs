@@ -10,6 +10,8 @@ public class Podoboo : EnemyBase
     private const int Width = 40;
     private const int Height = 40;
     private const float waitingY = 720f;
+    private const float jumpDelay = 3f;
+    private float JumpTimer;
     private float jumpSpeed;
     private bool waiting = false;
     public override float GravityScale => waiting? 0f : 1f;
@@ -17,10 +19,11 @@ public class Podoboo : EnemyBase
     public override bool canBeStomped => false;
     public override ICollider.BlockingModes BlockingMode => ICollider.BlockingModes.ThroughWalls;
 
-    public Podoboo(ISprite sprite, Vector2 initialPosition, float jumpSpeed)
+    public Podoboo(ISprite sprite, Vector2 initialPosition)
         : base(sprite, initialPosition, Width, Height)
     {
-        this.jumpSpeed = jumpSpeed;
+        float jumpDistance = Math.Max(0f, waitingY - initialPosition.Y);
+        jumpSpeed = -(float)Math.Sqrt(2000f * jumpDistance);
         Position = initialPosition;
         Velocity = Vector2.Zero;
     }
@@ -38,18 +41,25 @@ public class Podoboo : EnemyBase
         {
             Velocity = Vector2.Zero;
             waiting = true;
+            JumpTimer -= (float)gameTime.ElapsedGameTime.TotalSeconds;
         }
 
-        if (waiting && Random.Shared.NextDouble() < 0.005) // 2% chance to jump each frame
+        if (waiting && JumpTimer <= 0f) 
             {
                 Velocity = new Vector2(0f, jumpSpeed);
                 waiting = false;
+                JumpTimer = jumpDelay;
             }
 
         sprite.UpdateAnimation(gameTime);
     }
 
     public override void HitByFireball()
+    {
+        return;
+    }
+
+    public override void HitByShell()
     {
         return;
     }

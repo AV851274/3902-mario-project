@@ -14,19 +14,20 @@ public class FireBar : StaticEnemyBase
     private float angle; //angle in radians
     private const int Width = 24;
     private const int Height = 24;
-
-    private const float RotationSpeed = 2f;
+    private int isClockwise = 0;
+    private float RotationSpeed => isClockwise == 1 ? 1.5f : -1.5f;
     private Vector2[] fireballPositions;
     private Vector2[] previousFireballPositions;
 
     public override bool canBeStomped => false;
 
-    public FireBar(ISprite sprite, Vector2 initialPosition, int length)
+    public FireBar(ISprite sprite, Vector2 initialPosition, int length, int clockwise)
         : base(sprite, initialPosition, Width, Height)
     {
         if (length <= 1)
             throw new ArgumentOutOfRangeException(nameof(length), "FireBar length must be at least 2.");
 
+        isClockwise = clockwise;
         fireballPositions = new Vector2[(length - 1)];
         previousFireballPositions = new Vector2[fireballPositions.Length];
         UpdateFireballPositions();

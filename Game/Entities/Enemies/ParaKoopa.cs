@@ -43,6 +43,9 @@ public class ParaKoopa : EnemyBase
             ? SpriteEffects.FlipHorizontally
             : SpriteEffects.None;
 
+        if (IsDefeated)
+            effects |= SpriteEffects.FlipVertically;
+
         sprite.Draw(spriteBatch, Position, effects: effects);
     }
 

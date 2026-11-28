@@ -106,6 +106,19 @@ internal sealed class BlockTileHandler : ILevelTileHandler
             case "coralBlock":
                 blocks.Add(blockFactory.Create(BlockType.CoralBlock, position));
                 return true;
+            case "greyBlock":
+            case "greyBrick":
+                blocks.Add(blockFactory.Create(BlockType.GreyBlock, position));
+                return true;
+            case "blueBrick":
+                blocks.Add(blockFactory.Create(BlockType.BlueBrick, position));
+                return true;
+            case "castleGround":
+                blocks.Add(blockFactory.Create(BlockType.castleGround, position));
+                return true;
+            case "blueCastleGround":
+                blocks.Add(blockFactory.Create(BlockType.blueCastleGround, position));
+                return true;
             default:
                 return false;
         }

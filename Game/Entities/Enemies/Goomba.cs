@@ -43,6 +43,9 @@ public class Goomba : EnemyBase
         if (isStomped)
             return;
 
+        if (DefeatedByShell)
+            return;
+
         sprite.Play("Stomped");
         isStomped = true;
         Velocity = new Vector2(0f, Velocity.Y);

@@ -8,8 +8,8 @@ namespace Mario.Game.Entities.Blocks;
 
 public sealed class CloudBlock : BlockBase
 {
-    private const float DisappearDelay = 2f;
-    private const float ReappearTime = -2f;
+    private const float DisappearDelay = 1.5f;
+    private const float ReappearTime = -1.5f;
     private bool timerStarted;
     private float timer;
     private bool IsHidden => timerStarted && timer <= 0f;
@@ -22,7 +22,7 @@ public sealed class CloudBlock : BlockBase
     public override void OnCollision(CollisionEvent collision)
     {
         if (collision.Normal.Y > 0f &&
-            (collision.Other is IPlayer || collision.Other is IEnemy) &&
+            (collision.Other is IPlayer/* || collision.Other is IEnemy*/) &&
             !timerStarted && collision.RelativeVelocityBefore.Y < 0f)
         {
             timerStarted = true;

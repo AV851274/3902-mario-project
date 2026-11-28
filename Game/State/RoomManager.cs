@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Mario.Game.Entities.Blocks;
 using Mario.Game.Entities.Items;
 using Mario.Game.Interfaces;
@@ -12,21 +13,26 @@ namespace Mario.Game.State;
 internal sealed class RoomManager
 {
     private const int OverworldRoom = 0;
-    private const int UnderwaterRoom = 1;
+    private static readonly HashSet<int> UnderwaterRoom = new() { 1, 4, 5, 6 };
     private const float PipeExitOffset = 144f;
 
     private static readonly string[] RoomFiles =
     {
         "1-1.csv",
         "underwater.csv",
-        "testRoom.csv"
+        "testRoom.csv",
+        "koopaClouds.csv",
+        "fieryOcean1.csv",
+        "fieryOcean2.csv",
+        "fieryOcean3.csv",
+        "podobooCastle.csv"
     };
 
     private readonly ContentManager content;
     private Vector2 returnPosition;
 
     public int CurrentRoom { get; private set; }
-    public bool IsUnderwater => CurrentRoom == UnderwaterRoom;
+    public bool IsUnderwater => UnderwaterRoom.Contains(CurrentRoom);
 
     public int NextRoomIndex =>
         (CurrentRoom + 1) % RoomFiles.Length;
@@ -67,12 +73,19 @@ internal sealed class RoomManager
     public (int roomIndex, Vector2? spawn) GetWarpDestination(
         Vector2 playerPosition)
     {
+        if (CurrentRoom == 4)
+        {
+            return (5, null);
+        }
+        if (CurrentRoom == 5) {
+            return (6, null);
+        }
         if (IsUnderwater)
             return (OverworldRoom, returnPosition);
 
         returnPosition = playerPosition
             + new Vector2(PipeExitOffset, 0f);
 
-        return (UnderwaterRoom, null);
+        return (1, null);
     }
 }

@@ -26,6 +26,8 @@ public sealed class BlockFactory
         switch (type)
         {
             case BlockType.Brick:
+            case BlockType.BlueBrick:
+            case BlockType.GreyBlock:
                 return new BrickBlock(sprites.Create("blocks", type), position, audio);
             case BlockType.Question:
                 return new QuestionBlock(
@@ -44,8 +46,6 @@ public sealed class BlockFactory
             case BlockType.Block:
             case BlockType.UsedQuestion:
             case BlockType.Ground:
-            case BlockType.BlueBrick:
-            case BlockType.GreyBlock:
             case BlockType.PipeTopLeft:
             case BlockType.PipeTopRight:
             case BlockType.PipeLeft:
@@ -60,6 +60,8 @@ public sealed class BlockFactory
             case BlockType.WaterRock:
             case BlockType.CoralBlock:
             case BlockType.Wave:
+            case BlockType.castleGround:
+            case BlockType.blueCastleGround:
                 return new SolidBlock(sprites.Create("blocks", type), type, position);
             default:
                 throw new ArgumentOutOfRangeException(nameof(type), type, "Unknown block type");

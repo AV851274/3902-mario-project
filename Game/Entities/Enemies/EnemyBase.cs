@@ -19,6 +19,7 @@ public abstract class EnemyBase : IEnemy, IPhysicsBody
     private readonly float height;
 
     protected bool DefeatedByFireball { get; private set; }
+    protected bool DefeatedByShell { get; private set; }
     public Vector2 Position { get; set; }
     public Vector2 Velocity { get; set; }
     public Vector2 PendingAcceleration { get; set; }
@@ -29,7 +30,7 @@ public abstract class EnemyBase : IEnemy, IPhysicsBody
     public Box Bounds => new Box(Position.X, Position.Y, width, height);
     public virtual bool Active => Position.Y <= 1000f;
     public bool CollisionEnabled => Active && !IsDefeated;
-    public virtual bool IsDefeated => DefeatedByFireball;
+    public virtual bool IsDefeated => DefeatedByFireball || DefeatedByShell;
     public virtual bool CanHurtPlayer => !IsDefeated;
 
     protected EnemyBase(ISprite sprite, Vector2 position, float width, float height)
@@ -54,7 +55,17 @@ public abstract class EnemyBase : IEnemy, IPhysicsBody
         IsOnGround = false;
     }
 
-    public void OnCollision(CollisionEvent collision)
+    public virtual void HitByShell()
+    {
+        if (IsDefeated)
+            return;
+
+        DefeatedByShell = true;
+        Velocity = new Vector2(0f, -200f);
+        IsOnGround = false;
+    }
+
+    public virtual void OnCollision(CollisionEvent collision)
     {
         // Only reverse while approaching, even if several blocks notify contact.
         if (collision.Other is IBlock && collision.Normal.X != 0f &&

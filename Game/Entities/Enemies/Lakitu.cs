@@ -25,6 +25,8 @@ public class Lakitu : EnemyBase, IPlayerFollower
 
     private const float EggThrowDuration = 0.4f;
 
+    private const float throwCooldown = 3f;
+    private float cooldownTimer = throwCooldown;
     private LakituState state = LakituState.Idle;
     private float throwElapsed;
     private Direction facingDirection = Direction.Left;
@@ -32,7 +34,7 @@ public class Lakitu : EnemyBase, IPlayerFollower
 
     private bool wasEggThrown = false;
 
-    public override float GravityScale => DefeatedByFireball ? 1f : 0f;
+    public override float GravityScale => IsDefeated ? 1f : 0f;
 
     public override ICollider.BlockingModes BlockingMode => ICollider.BlockingModes.ThroughWalls;
 
@@ -56,7 +58,7 @@ public class Lakitu : EnemyBase, IPlayerFollower
         SpriteEffects effects = facingDirection == Direction.Right
             ? SpriteEffects.FlipHorizontally
             : SpriteEffects.None;
-        if (DefeatedByFireball)
+        if (IsDefeated)
             effects |= SpriteEffects.FlipVertically;
 
         sprite.Draw(spriteBatch, Position, effects: effects);
@@ -64,7 +66,7 @@ public class Lakitu : EnemyBase, IPlayerFollower
 
     public override void Update(GameTime gameTime)
     {
-        if (DefeatedByFireball)
+        if (IsDefeated)
         {
             sprite.UpdateAnimation(gameTime);
             return;
@@ -73,8 +75,9 @@ public class Lakitu : EnemyBase, IPlayerFollower
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
         UpdateFollowVelocity(deltaTime);
+        cooldownTimer -= deltaTime;
 
-        if (state == LakituState.Idle && Random.Shared.NextDouble() < 0.005)
+        if (state == LakituState.Idle && cooldownTimer <= 0 && Random.Shared.NextDouble() < 0.005)
         {
             state = LakituState.Thrown;
             throwElapsed = 0;
@@ -87,6 +90,7 @@ public class Lakitu : EnemyBase, IPlayerFollower
             throwElapsed = 0;
             sprite.Play("Idle");
             wasEggThrown = false;
+            cooldownTimer = throwCooldown;
         }
         else
         {
@@ -127,6 +131,8 @@ public class Lakitu : EnemyBase, IPlayerFollower
     public override void Stomp()
     {
         if (DefeatedByFireball)
+            return;
+        if (DefeatedByShell)
             return;
 
         base.HitByFireball();
