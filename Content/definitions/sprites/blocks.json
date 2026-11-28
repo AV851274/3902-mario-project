@@ -314,6 +314,28 @@
         "width": 16,
         "height": 16
       }
+    },
+    "castleGround": {
+      "kind": "static",
+      "texture": "tileset",
+      "scale": 3,
+      "rect": {
+        "x": 0,
+        "y": 151,
+        "width": 16,
+        "height": 16
+      }
+    },
+    "blueCastleGround": {
+      "kind": "static",
+      "texture": "tileset",
+      "scale": 3,
+      "rect": {
+        "x": 147,
+        "y": 67,
+        "width": 16,
+        "height": 16
+      }
     }
   }
 }

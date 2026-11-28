@@ -13,7 +13,7 @@ namespace Mario.Game.State;
 internal sealed class RoomManager
 {
     private const int OverworldRoom = 0;
-    private static readonly HashSet<int> UnderwaterRoom = new() { 1, 5, 6, 7 };
+    private static readonly HashSet<int> UnderwaterRoom = new() { 1, 4, 5, 6 };
     private const float PipeExitOffset = 144f;
 
     private static readonly string[] RoomFiles =
@@ -21,11 +21,11 @@ internal sealed class RoomManager
         "1-1.csv",
         "underwater.csv",
         "testRoom.csv",
-        "podobooCastle.csv",
         "koopaClouds.csv",
         "fieryOcean1.csv",
         "fieryOcean2.csv",
-        "fieryOcean3.csv"
+        "fieryOcean3.csv",
+        "podobooCastle.csv"
     };
 
     private readonly ContentManager content;
@@ -73,12 +73,12 @@ internal sealed class RoomManager
     public (int roomIndex, Vector2? spawn) GetWarpDestination(
         Vector2 playerPosition)
     {
-        if (CurrentRoom == 5)
+        if (CurrentRoom == 4)
         {
-            return (6, null);
+            return (5, null);
         }
-        if (CurrentRoom == 6) {
-            return (7, null);
+        if (CurrentRoom == 5) {
+            return (6, null);
         }
         if (IsUnderwater)
             return (OverworldRoom, returnPosition);
