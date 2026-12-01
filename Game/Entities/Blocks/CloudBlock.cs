@@ -22,7 +22,7 @@ public sealed class CloudBlock : BlockBase
     public override void OnCollision(CollisionEvent collision)
     {
         if (collision.Normal.Y > 0f &&
-            (collision.Other is IPlayer/* || collision.Other is IEnemy*/) &&
+            collision.Other is IPlayer &&
             !timerStarted && collision.RelativeVelocityBefore.Y < 0f)
         {
             timerStarted = true;

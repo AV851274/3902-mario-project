@@ -9,6 +9,12 @@ namespace Mario.Game.Levels;
 
 internal sealed class CompoundTileHandler : ILevelTileHandler
 {
+    private const int FireBarLength = 6;
+    private const int BigFireBarLength = 12;
+    private const int CounterClockwise = 0;
+    private const int Clockwise = 1;
+    private static readonly Vector2 FireBarCenterOffset = new(12, 12);
+
     private readonly ICollection<IBlock> blocks;
     private readonly ICollection<IEnemy> enemies;
     private readonly SpriteFactory spriteFactory;
@@ -30,40 +36,16 @@ internal sealed class CompoundTileHandler : ILevelTileHandler
         switch (tile)
         {
             case "Fb":
-                enemies.Add(
-                    new FireBar(
-                        spriteFactory.Create("projectiles", "fireball"),
-                        new Vector2(position.X + 12, position.Y + 12), 6, 0));
-
-                blocks.Add(
-                    blockFactory.Create(BlockType.UsedQuestion, position));
+                PlaceFireBar(position, FireBarLength, CounterClockwise);
                 return true;
             case "cFb": //clockwise Firebar
-                enemies.Add(
-                    new FireBar(
-                        spriteFactory.Create("projectiles", "fireball"),
-                        new Vector2(position.X + 12, position.Y + 12), 6, 1));
-
-                blocks.Add(
-                    blockFactory.Create(BlockType.UsedQuestion, position));
+                PlaceFireBar(position, FireBarLength, Clockwise);
                 return true;
             case "bFb": //big Firebar
-                enemies.Add(
-                    new FireBar(
-                        spriteFactory.Create("projectiles", "fireball"),
-                        new Vector2(position.X + 12, position.Y + 12), 12, 0));
-                        
-                blocks.Add(
-                    blockFactory.Create(BlockType.UsedQuestion, position));
+                PlaceFireBar(position, BigFireBarLength, CounterClockwise);
                 return true;
             case "bcFb": //clockwise and big
-                enemies.Add(
-                    new FireBar(
-                        spriteFactory.Create("projectiles", "fireball"),
-                        new Vector2(position.X + 12, position.Y + 12), 12, 1));
-                        
-                blocks.Add(
-                    blockFactory.Create(BlockType.UsedQuestion, position));
+                PlaceFireBar(position, BigFireBarLength, Clockwise);
                 return true;
             case "Bbl":
                 enemies.Add(
@@ -76,5 +58,16 @@ internal sealed class CompoundTileHandler : ILevelTileHandler
             default:
                 return false;
         }
+    }
+
+    private void PlaceFireBar(Vector2 position, int length, int direction)
+    {
+        enemies.Add(
+            new FireBar(
+                spriteFactory.Create("projectiles", "fireball"),
+                position + FireBarCenterOffset, length, direction));
+
+        blocks.Add(
+            blockFactory.Create(BlockType.UsedQuestion, position));
     }
 }

@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Mario.Game.Commands;
 using Mario.Game.Interfaces;
 using Microsoft.Xna.Framework;
@@ -7,15 +9,17 @@ namespace Mario.Game.Controllers;
 
 public class MouseController : IController
 {
-    private ICommand previousRoomCommand;
-    private ICommand nextRoomCommand;
-    private ICommand toggleHitboxesCommand;
+    private readonly Dictionary<Func<MouseState, ButtonState>, ICommand> clickCommands;
     private MouseState previousState;
+
     public MouseController(IGameControls world)
     {
-        previousRoomCommand = new PreviousRoomCommand(world);
-        nextRoomCommand = new NextRoomCommand(world);
-        toggleHitboxesCommand = new ToggleHitboxesCommand(world);
+        clickCommands = new Dictionary<Func<MouseState, ButtonState>, ICommand>
+        {
+            { state => state.LeftButton, new PreviousRoomCommand(world) },
+            { state => state.RightButton, new NextRoomCommand(world) },
+            { state => state.MiddleButton, new ToggleHitboxesCommand(world) }
+        };
 
         previousState = Mouse.GetState();
     }
@@ -24,19 +28,12 @@ public class MouseController : IController
     {
         MouseState mouseState = Mouse.GetState();
 
-        if (mouseState.LeftButton == ButtonState.Pressed && previousState.LeftButton == ButtonState.Released)
+        foreach (KeyValuePair<Func<MouseState, ButtonState>, ICommand> click in clickCommands)
         {
-            previousRoomCommand.Execute();
-        }
-
-        if (mouseState.RightButton == ButtonState.Pressed && previousState.RightButton == ButtonState.Released)
-        {
-            nextRoomCommand.Execute();
-        }
-
-        if (mouseState.MiddleButton == ButtonState.Pressed && previousState.MiddleButton == ButtonState.Released)
-        {
-            toggleHitboxesCommand.Execute();
+            if (click.Key(mouseState) == ButtonState.Pressed && click.Key(previousState) == ButtonState.Released)
+            {
+                click.Value.Execute();
+            }
         }
 
         previousState = mouseState;
