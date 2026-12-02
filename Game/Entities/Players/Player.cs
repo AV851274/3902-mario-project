@@ -1,12 +1,10 @@
 using Mario.Game.Physics;
 using System;
 using Mario.Game.Animation;
-using Mario.Game.Audio;
 using Mario.Game.Entities.Blocks;
 using Mario.Game.Interfaces;
 using Mario.Game.Interfaces.Player;
 using Mario.Game.Entities.Players.PlayerStates;
-using Mario.Game.Entities.Projectiles;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -14,25 +12,20 @@ namespace Mario.Game.Entities.Players;
 
 public class Player : IPlayer
 {
-    private readonly IEntitySpawner spawner;
-    private readonly IGameAudio audio;
+    private readonly PlayerAudio playerAudio;
     private const float InvincibleDuration = 1.5f;
-    private const float StompGraceDuration = 0.2f;
     private const float DeathJumpSpeed = 500f;
     private const float FallOffScreenY = 1000f;
-    private const float FlagpoleSlideSpeed = 240f;
+    private readonly PlayerCollisionHandler collisionHandler;
+    private readonly PlayerCombatHandler combatHandler;
+    private readonly PlayerFlagpoleHandler flagpoleHandler;
 
     private readonly PlayerAppearance appearance;
     private PlayerBodyBase body;
     private Direction facingDirection = Direction.Right;
     private bool isSwimming;
-    private bool attackPressed;
     private float invincibleTimer;
-    private float stompGraceTimer;
     private bool isDying;
-    private bool isFlagpoleSliding;
-    private float flagpoleCenterX;
-    private float flagpoleBottomY;
 
     public event Action WarpRequested;
     private bool isHoldingDown;
@@ -62,10 +55,7 @@ public class Player : IPlayer
             if (isDying)
                 return 1f;
 
-            if (isFlagpoleSliding)
-                return 0f;
-
-            return body.GravityScale;
+            return flagpoleHandler.GravityScale(body.GravityScale);
         }
     }
 
@@ -75,10 +65,7 @@ public class Player : IPlayer
             if (isDying)
                 return float.PositiveInfinity;
 
-            if (isFlagpoleSliding)
-                return FlagpoleSlideSpeed;
-
-            return body.MaxFallSpeed;
+            return flagpoleHandler.MaxFallSpeed(body.MaxFallSpeed);
         }
     }
 
@@ -104,10 +91,21 @@ public class Player : IPlayer
 
     public Player(ISpriteFactory sprites, IEntitySpawner spawner, IGameAudio audio, Vector2 position)
     {
-        this.spawner = spawner;
-        this.audio = audio;
+        playerAudio = new PlayerAudio(audio);
         appearance = new PlayerAppearance(sprites);
         body = new PlayerBody { Position = position };
+        flagpoleHandler = new PlayerFlagpoleHandler(
+            this,
+            playerAudio,
+            () => isDying,
+            () => FlagpoleReached?.Invoke());
+        combatHandler = new PlayerCombatHandler(spawner, playerAudio);
+        collisionHandler = new PlayerCollisionHandler(
+            this,
+            playerAudio,
+            () => isHoldingDown,
+            flagpoleHandler,
+            () => WarpRequested?.Invoke());
     }
 
     public void SetSwimming(bool swimming)
@@ -145,7 +143,7 @@ public class Player : IPlayer
     private void StartDying()
     {
         isDying = true;
-        audio.PlayDeathAudio();
+        playerAudio.PlayDeath();
         appearance.ShowDeath();
         Velocity = new Vector2(0f, -DeathJumpSpeed);
         IsOnGround = false;
@@ -163,65 +161,7 @@ public class Player : IPlayer
     }
 
     public void OnCollision(CollisionEvent collision)
-    {
-        if (collision.Other is IBlock flagpole && flagpole.Type == BlockType.FlagPole)
-        {
-            StartFlagpoleSlide(flagpole);
-            return;
-        }
-
-        if (isFlagpoleSliding &&
-            collision.Other is IBlock &&
-            collision.Normal.Y < 0f &&
-            Bounds.Bottom >= flagpoleBottomY - 1f)
-        {
-            isFlagpoleSliding = false;
-            Velocity = Vector2.Zero;
-            IsOnGround = true;
-            audio.PlayFlagpoleAudio();
-            FlagpoleReached?.Invoke();
-            return;
-        }
-
-        if (collision.Other is IBlock pipe &&
-            pipe.Type is BlockType.WarpPipeTopLeft or BlockType.WarpPipeTopRight &&
-            collision.Normal.Y < 0f && isHoldingDown)
-        {
-            WarpRequested?.Invoke();
-        }
-        if (collision.Other is IEnemy enemy && !enemy.IsDefeated)
-        {
-            if (stompGraceTimer > 0f)
-                return;
-
-            bool stomped = (collision.Normal.Y < 0f && collision.RelativeVelocityBefore.Y > 0f)
-                || Velocity.Y > 0f;
-            if (stomped && enemy.canBeStomped)
-            {
-                enemy.Stomp();
-                audio.PlaySound(SoundType.StompSwim);
-                stompGraceTimer = StompGraceDuration;
-                Velocity = new Vector2(Velocity.X, -350f);
-                IsOnGround = false;
-            }
-            else if (enemy.CanHurtPlayer)
-                TakeDamage();
-        }
-        else if (collision.Other is IItem item && !item.IsCollected)
-            item.Collect(this);
-        else if (collision.Other is IBlock block && collision.Normal.Y > 0f &&
-                 collision.RelativeVelocityBefore.Y < 0f)
-            block.Hit(MarioPowerState.CanCrouch);
-    }
-
-    private SoundType JumpSound()
-    {
-        if (isSwimming)
-            return SoundType.StompSwim;
-        if (MarioPowerState.Power == MarioPower.Small)
-            return SoundType.SmallJump;
-        return SoundType.BigJump;
-    }
+        => collisionHandler.OnCollision(collision);
 
     public void Crouch()
     {
@@ -232,24 +172,11 @@ public class Player : IPlayer
 
     public void Attack()
     {
-        attackPressed = true;
+        combatHandler.RequestAttack();
     }
 
     public void StartFlagpoleSlide(IBlock flagpole)
-    {
-        if (isFlagpoleSliding || isDying)
-            return;
-
-        isFlagpoleSliding = true;
-        flagpoleCenterX = flagpole.Bounds.X + flagpole.Bounds.Width / 2f;
-        flagpoleBottomY = flagpole.Bounds.Bottom;
-        Position = new Vector2(
-            Position.X + flagpoleCenterX - (Bounds.X + Bounds.Width / 2f),
-            Position.Y);
-        Velocity = new Vector2(0f, FlagpoleSlideSpeed);
-        PendingAcceleration = Vector2.Zero;
-        IsOnGround = false;
-    }
+        => flagpoleHandler.Start(flagpole);
 
     public void Update(GameTime gameTime)
     {
@@ -260,7 +187,7 @@ public class Player : IPlayer
             // Falling into a pit skips the death animation, so the death starts here
             if (!isDying)
             {
-                audio.PlayDeathAudio();
+                playerAudio.PlayDeath();
             }
             Died?.Invoke();
             return;
@@ -269,49 +196,23 @@ public class Player : IPlayer
         if (isDying)
             return;
 
-        if (isFlagpoleSliding)
-        {
-            Position = new Vector2(
-                Position.X + flagpoleCenterX - (Bounds.X + Bounds.Width / 2f),
-                Position.Y);
-            Velocity = new Vector2(0f, FlagpoleSlideSpeed);
-            PendingAcceleration = Vector2.Zero;
-            IsOnGround = false;
-        }
+        if (flagpoleHandler.IsSliding)
+            flagpoleHandler.Update();
         else
-        {
             body.Update(gameTime);
-        }
 
-        if (!isFlagpoleSliding && body.JumpedThisFrame)
+        if (!flagpoleHandler.IsSliding && body.JumpedThisFrame)
         {
-            audio.PlaySound(JumpSound());
+            playerAudio.PlayJump(MarioPowerState.Power, isSwimming);
         }
         facingDirection = body.FacingDirection;
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
         appearance.Update(gameTime);
         invincibleTimer = Math.Max(0f, invincibleTimer - deltaTime);
-        stompGraceTimer = Math.Max(0f, stompGraceTimer - deltaTime);
+        collisionHandler.Update(deltaTime);
 
-        // Attack
-        if (attackPressed && MarioPowerState.CanShootFireball)
-        {
-            ShootFireball();
+        if (combatHandler.Update(Position, facingDirection, MarioPowerState.CanShootFireball))
             appearance.PlayThrow();
-        }
-
-        attackPressed = false;
-    }
-
-    private void ShootFireball()
-    {
-        float direction = facingDirection == Direction.Left ? -1f : 1f;
-        if (spawner.TrySpawnProjectile(ProjectileType.Fireball,
-            Position + new Vector2(25f * direction, -20f),
-            new Vector2(500f * direction, 200f)))
-        {
-            audio.PlaySound(SoundType.Fireball);
-        }
     }
 
     public void UpdateAnimation(GameTime gameTime)
