@@ -10,35 +10,66 @@ using Microsoft.Xna.Framework.Content;
 
 namespace Mario.Game.State;
 
+
+
 internal sealed class RoomManager
 {
-    private const int OverworldRoom = 0;
-    private static readonly HashSet<int> UnderwaterRoom = new() { 1, 4, 5, 6 };
     private const float PipeExitOffset = 144f;
-
-    private static readonly string[] RoomFiles =
+    
+    private enum LevelTheme
     {
-        "1-1.csv",
-        "underwater.csv",
-        "testRoom.csv",
-        "koopaClouds.csv",
-        "fieryOcean1.csv",
-        "fieryOcean2.csv",
-        "fieryOcean3.csv",
-        "podobooCastle.csv"
+        Overworld,
+        Underwater
+    }
+
+    private enum ReturnBehavior
+    {
+        NeverReturns,
+        SavesReturnPosition,
+        UsesReturnPosition
+    }
+
+    private readonly struct RoomDefinition
+    {
+        
+        public string FileName { get; }
+         public LevelTheme Theme { get; }
+         public ReturnBehavior RetBehavior { get; }
+         public int WarpIndex { get; }
+
+        public RoomDefinition(string fileName, LevelTheme theme, ReturnBehavior retBehavior, int warpIndex)
+        {
+            FileName = fileName;
+            Theme = theme;
+            RetBehavior = retBehavior;
+            WarpIndex = warpIndex;
+        }
+    }
+
+    private static readonly RoomDefinition[] Rooms =
+    { //-1 = no warp
+        new("1-1.csv", LevelTheme.Overworld, ReturnBehavior.SavesReturnPosition, 1),
+        new("underwater.csv", LevelTheme.Underwater, ReturnBehavior.UsesReturnPosition, 0),
+        new("testRoom.csv", LevelTheme.Overworld, ReturnBehavior.NeverReturns, -1),
+        new("koopaClouds.csv", LevelTheme.Overworld, ReturnBehavior.NeverReturns, -1),
+        new("fieryOcean1.csv", LevelTheme.Underwater, ReturnBehavior.NeverReturns, 5),
+        new("fieryOcean2.csv", LevelTheme.Underwater, ReturnBehavior.NeverReturns, 6),
+        new("fieryOcean3.csv", LevelTheme.Underwater, ReturnBehavior.NeverReturns, -1),
+        new("podobooCastle.csv", LevelTheme.Overworld, ReturnBehavior.NeverReturns, -1)
     };
 
     private readonly ContentManager content;
     private Vector2 returnPosition;
 
     public int CurrentRoom { get; private set; }
-    public bool IsUnderwater => UnderwaterRoom.Contains(CurrentRoom);
+    private LevelTheme currentTheme => Rooms[CurrentRoom].Theme;
+    public bool IsUnderwater => currentTheme == LevelTheme.Underwater;
 
     public int NextRoomIndex =>
-        (CurrentRoom + 1) % RoomFiles.Length;
+        (CurrentRoom + 1) % Rooms.Length;
 
     public int PreviousRoomIndex =>
-        (CurrentRoom - 1 + RoomFiles.Length) % RoomFiles.Length;
+        (CurrentRoom - 1 + Rooms.Length) % Rooms.Length;
 
     public RoomManager(ContentManager content)
     {
@@ -53,7 +84,7 @@ internal sealed class RoomManager
         ItemFactory itemFactory,
         BlockFactory blockFactory)
     {
-        if (roomIndex < 0 || roomIndex >= RoomFiles.Length)
+        if (roomIndex < 0 || roomIndex >= Rooms.Length)
             throw new ArgumentOutOfRangeException(nameof(roomIndex));
 
         CurrentRoom = roomIndex;
@@ -61,7 +92,7 @@ internal sealed class RoomManager
 
         return LevelLoader.LoadLevel(
             content,
-            RoomFiles[CurrentRoom],
+            Rooms[CurrentRoom].FileName,
             entities,
             spriteFactory,
             spawner,
@@ -73,19 +104,21 @@ internal sealed class RoomManager
     public (int roomIndex, Vector2? spawn) GetWarpDestination(
         Vector2 playerPosition)
     {
-        if (CurrentRoom == 4)
+        if (Rooms[CurrentRoom].WarpIndex == -1)
+            return (NextRoomIndex, null);
+        
+        if (Rooms[CurrentRoom].RetBehavior == ReturnBehavior.SavesReturnPosition)
         {
-            return (5, null);
+            returnPosition = playerPosition
+                + new Vector2(PipeExitOffset, 0f);
+            return (Rooms[CurrentRoom].WarpIndex, null);
         }
-        if (CurrentRoom == 5) {
-            return (6, null);
+
+        if (Rooms[CurrentRoom].RetBehavior == ReturnBehavior.UsesReturnPosition)
+        {
+            return (Rooms[CurrentRoom].WarpIndex, returnPosition);
         }
-        if (IsUnderwater)
-            return (OverworldRoom, returnPosition);
 
-        returnPosition = playerPosition
-            + new Vector2(PipeExitOffset, 0f);
-
-        return (1, null);
+        return (Rooms[CurrentRoom].WarpIndex, null);
     }
 }
