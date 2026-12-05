@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Mario.Game.Commands;
 using Mario.Game.Interfaces;
+using Mario.Game.Interfaces.Player;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -12,12 +13,11 @@ public class MouseController : IController
     private readonly Dictionary<Func<MouseState, ButtonState>, ICommand> clickCommands;
     private MouseState previousState;
 
-    public MouseController(IGameControls world)
+    public MouseController(IGameControls world, IPlayer player, Func<Vector2, Vector2> screenToWorld)
     {
         clickCommands = new Dictionary<Func<MouseState, ButtonState>, ICommand>
         {
-            { state => state.LeftButton, new PreviousRoomCommand(world) },
-            { state => state.RightButton, new NextRoomCommand(world) },
+            { state => state.LeftButton, new GrappleCommand(player, () => screenToWorld(Mouse.GetState().Position.ToVector2())) },
             { state => state.MiddleButton, new ToggleHitboxesCommand(world) }
         };
 

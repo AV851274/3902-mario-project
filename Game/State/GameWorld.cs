@@ -116,7 +116,7 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
         mario.SetSwimming(roomManager.IsUnderwater);
 
         keyboardController = new KeyboardController(game, this, mario, audio);
-        mouseController = new MouseController(this);
+        mouseController = new MouseController(this, mario, renderer.ScreenToWorld);
 
         mario.WarpRequested += OnWarpRequested;
         mario.Died += OnMarioDied;

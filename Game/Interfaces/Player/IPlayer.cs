@@ -11,6 +11,7 @@ public interface IPlayer : IGameObject, IPhysicsBody
     event Action Died;
     event Action FlagpoleReached;
     void Attack();
+    void FireGrapple(Vector2 target);
     void Crouch();
     void StartFlagpoleSlide(IBlock flagpole);
     void TakeDamage();

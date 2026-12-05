@@ -51,6 +51,9 @@ public sealed class WorldRenderer : IDisposable
 
     public void ToggleHitboxes() => showHitboxes = !showHitboxes;
 
+    public Vector2 ScreenToWorld(Vector2 screenPosition) =>
+        Vector2.Transform(screenPosition, Matrix.Invert(camera.Transform));
+
     public void Draw(GameEntities entities)
     {
         ArgumentNullException.ThrowIfNull(entities);

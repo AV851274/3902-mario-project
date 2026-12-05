@@ -5,6 +5,7 @@ using Mario.Game.Entities.Blocks;
 using Mario.Game.Interfaces;
 using Mario.Game.Interfaces.Player;
 using Mario.Game.Entities.Players.PlayerStates;
+using Mario.Game.Entities.Projectiles;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
@@ -16,6 +17,12 @@ public class Player : IPlayer
     private const float InvincibleDuration = 1.5f;
     private const float DeathJumpSpeed = 500f;
     private const float FallOffScreenY = 1000f;
+    private const float PullSpeed = 700f;
+    private const float MaxPullTime = 0.75f;
+    private const float ArriveDistance = 56f;
+    private readonly IEntitySpawner spawner;
+    private GrappleHook grapple;
+    private float pullTime;
     private readonly PlayerCollisionHandler collisionHandler;
     private readonly PlayerCombatHandler combatHandler;
     private readonly PlayerFlagpoleHandler flagpoleHandler;
@@ -55,6 +62,9 @@ public class Player : IPlayer
             if (isDying)
                 return 1f;
 
+            if (IsPulling)
+                return 0f;
+
             return flagpoleHandler.GravityScale(body.GravityScale);
         }
     }
@@ -88,9 +98,12 @@ public class Player : IPlayer
     public ICollider.BlockingModes BlockingMode => body.BlockingMode;
     public bool CollisionEnabled => !isDying;
     public Box Bounds => body.Bounds;
+    private Vector2 Center => new(Bounds.X + Bounds.Width / 2f, Bounds.Y + Bounds.Height / 2f);
+    private bool IsPulling => grapple != null && grapple.IsAttached;
 
     public Player(ISpriteFactory sprites, IEntitySpawner spawner, IGameAudio audio, Vector2 position)
     {
+        this.spawner = spawner;
         playerAudio = new PlayerAudio(audio);
         appearance = new PlayerAppearance(sprites);
         body = new PlayerBody { Position = position };
@@ -143,6 +156,7 @@ public class Player : IPlayer
     private void StartDying()
     {
         isDying = true;
+        ReleaseGrapple();
         playerAudio.PlayDeath();
         appearance.ShowDeath();
         Velocity = new Vector2(0f, -DeathJumpSpeed);
@@ -175,8 +189,49 @@ public class Player : IPlayer
         combatHandler.RequestAttack();
     }
 
+    public void FireGrapple(Vector2 target)
+    {
+        if (isDying || flagpoleHandler.IsSliding || (grapple != null && grapple.Active))
+            return;
+
+        Vector2 direction = target - Center;
+        if (direction.LengthSquared() < 1f)
+            return;
+
+        grapple = new GrappleHook(this, Center, Vector2.Normalize(direction));
+        spawner.Spawn(grapple);
+    }
+
+    private void UpdateGrapple(float deltaTime)
+    {
+        if (!IsPulling)
+            return;
+
+        pullTime += deltaTime;
+        Vector2 toHook = grapple.Center - Center;
+        if (toHook.Length() <= ArriveDistance || pullTime >= MaxPullTime)
+        {
+            ReleaseGrapple();
+            body.GrantAirJump();
+            return;
+        }
+
+        Velocity = Vector2.Normalize(toHook) * PullSpeed;
+        PendingAcceleration = Vector2.Zero;
+    }
+
+    private void ReleaseGrapple()
+    {
+        grapple?.Release();
+        grapple = null;
+        pullTime = 0f;
+    }
+
     public void StartFlagpoleSlide(IBlock flagpole)
-        => flagpoleHandler.Start(flagpole);
+    {
+        ReleaseGrapple();
+        flagpoleHandler.Start(flagpole);
+    }
 
     public void Update(GameTime gameTime)
     {
@@ -207,6 +262,7 @@ public class Player : IPlayer
         }
         facingDirection = body.FacingDirection;
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        UpdateGrapple(deltaTime);
         appearance.Update(gameTime);
         invincibleTimer = Math.Max(0f, invincibleTimer - deltaTime);
         collisionHandler.Update(deltaTime);

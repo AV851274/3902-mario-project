@@ -36,6 +36,8 @@ public class KeyboardController : IController
             { Keys.R, new ResetCommand(world) },
             { Keys.E, new PlayerTakeDamageCommand(player) },
             { Keys.M, new ToggleMusicCommand(audio) },
+            { Keys.OemComma, new PreviousRoomCommand(world) },
+            { Keys.OemPeriod, new NextRoomCommand(world) },
             { Keys.D1, new ChangeMarioCommand(player, false, MarioPower.Small) },
             { Keys.D2, new ChangeMarioCommand(player, false, MarioPower.Big) },
             { Keys.D3, new ChangeMarioCommand(player, false, MarioPower.Fire) },

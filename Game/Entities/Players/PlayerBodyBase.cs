@@ -42,6 +42,9 @@ public abstract class PlayerBodyBase : IPhysicsBody, IPlayerBodyAction
     public bool IsCrouching { get; set; }
     public bool IsSkidding { get; set; }
     public bool JumpedThisFrame { get; protected set; }
+    protected bool HasAirJump { get; set; }
+
+    public void GrantAirJump() => HasAirJump = true;
 
     protected PlayerBodyBase() { }
 

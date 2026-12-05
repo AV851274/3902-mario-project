@@ -38,7 +38,7 @@ public class PlayerBody : PlayerBodyBase
     public override void Jump()
     {
         SetJumpHeld(true);
-        if (IsOnGround)
+        if (IsOnGround || HasAirJump)
             JumpRequested = true;
     }
 
@@ -55,13 +55,16 @@ public class PlayerBody : PlayerBodyBase
         float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
         IsCrouching = CrouchRequested && IsOnGround;
         JumpedThisFrame = false;
-        if (JumpRequested && !PreviousJumpHeld && IsOnGround)
+        if (JumpRequested && !PreviousJumpHeld && (IsOnGround || HasAirJump))
         {
+            HasAirJump = false;
             JumpedThisFrame = true;
             Velocity = new Vector2(Velocity.X, -JumpSpeed);
             IsOnGround = false;
             IsCrouching = false;
         }
+        if (IsOnGround)
+            HasAirJump = false;
         PrepareHorizontalMovement(deltaTime,
             MoveAcceleration * (DashRequested ? DashAccelerationMultiplier : 1f),
             StopAcceleration, MaxSpeed * (DashRequested ? DashSpeedMultiplier : 1f),
