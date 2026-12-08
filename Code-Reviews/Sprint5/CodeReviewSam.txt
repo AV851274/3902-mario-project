@@ -1,0 +1,29 @@
+Code Review of RoomManager.cs by Samuel Chandler
+Code authored by: Justin Kumar
+Day of Code Review: 12/8/2026
+Sprint 5
+
+Minutes spent on review: 40
+
+Readability: 8/10
+
+Overall, RoomManager.cs is easy to read. The room list at the top is really clear,
+each room is one line with its file name, theme, return behavior, and warp. The new
+enums (LevelTheme and ReturnBehavior) make it easy to tell what each room does,
+instead of just using room numbers like before.
+
+A few small things could be cleaned up. Using -1 to mean "no warp" is only explained
+by one comment. RetBehavior would be easier to read as ReturnBehavior, and currentTheme
+should start with a capital letter like the other properties. There are also some
+extra blank lines and uneven spacing near the top. All quick fixes.
+
+Maintainability/Quality: 8/10
+
+This is a big improvement over the old version, which had the overworld and underwater
+rooms hard coded as 0 and 1. Now adding a room only takes one line, and the Fiery Ocean
+levels show it works since they warp into each other with no extra code.
+
+The main issue is that warps point to a room's spot in the list. If someone adds a room
+in the middle, the warps after it would point to the wrong rooms. Using the file name
+for warps would be safer. Also, NeverReturns does the same thing as the default case,
+so it could probably be removed.
