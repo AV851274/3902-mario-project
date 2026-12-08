@@ -10,7 +10,7 @@ public class GrappleHook : IProjectile
 {
     private const float Speed = 600f;
     private const float ReturnSpeed = 900f;
-    private const float MaxFlightTime = 0.5f;
+    private const float MaxFlightTime = 0.6f;
     private const float CatchDistance = 24f;
     private const int Size = 12;
     private const int RopeThickness = 2;
