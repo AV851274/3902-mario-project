@@ -103,6 +103,7 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
         audio.StartRoomMusic();
 
         var level = roomManager.LoadRoom(roomIndex, gameEntities, spriteFactory, this, itemFactory, blockFactory);
+        stats.World = $"1-{roomIndex + 1}";
 
         Vector2 marioSpawn = spawn ?? level.spawn;
 
