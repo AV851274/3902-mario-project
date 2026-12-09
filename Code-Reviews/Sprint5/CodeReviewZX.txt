@@ -1,0 +1,21 @@
+Code Review of GrappleHook.cs and other GrappleHook related code.
+Reviewer: Zhenxiang "ZX" Ning
+Code authored by: Sam Chandler
+Day of Code Review: 12/09/2026.
+Based on commit: 5997c66f0939d11ecfa9496e3debecff86bd2637
+
+Sprint 5
+
+Readability: 8.5/10
+
+The GrappleHook class implements the IProjectile interface; 
+overall, it is of moderate length and highly readable.
+The logic for rendering and updating is very clear.
+
+Maintainability/Quality: 7/10
+
+Currently, the GrappleHook implementation relies on the Player class to directly 
+create GrappleHook objects using new, rather than relying on the appropriate factory. 
+Furthermore, much of the grapple hook logic is placed within the `Player` class.
+This design choice may result in the `Player` class having too many responsibilities.
+However, as far as the GrappleHook class itself is concerned, its maintainability is good.
