@@ -34,6 +34,15 @@ public class Turtle : EnemyBase
         // rightBound = initialPosition.X + patrolDistance;
     }
 
+    public Turtle(ISprite sprite, Vector2 initialPosition, Direction spawnDirection)
+        : base(sprite, initialPosition, Width, Height)
+    {
+        Velocity = new Vector2(-WalkSpeed, 0f);
+        facingDirection = spawnDirection;
+        // leftBound = initialPosition.X - patrolDistance;
+        // rightBound = initialPosition.X + patrolDistance;
+    }
+
     public override void Draw(SpriteBatch spriteBatch)
     {
         SpriteEffects effects = facingDirection == Direction.Right

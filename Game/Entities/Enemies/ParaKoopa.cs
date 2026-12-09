@@ -71,7 +71,7 @@ public class ParaKoopa : EnemyBase
             return;
 
         transformed = true;
-        spawner.Spawn(new Turtle(sprites.Create("enemies", "turtle"), Position)
+        spawner.Spawn(new Turtle(sprites.Create("enemies", "turtle"), Position, facingDirection)
         {
             Velocity = Velocity,
         });

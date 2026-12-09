@@ -69,7 +69,7 @@ public abstract class PlayerBodyBase : IPhysicsBody, IPlayerBodyAction
     public void UpdateBounds(MarioPower power)
     {
         bool small = power == MarioPower.Small;
-        float top = small ? 8f : IsCrouching ? -8f : -38f;
+        float top = small ? 2f : IsCrouching ? -8f : -38f;
         float width = small ? SmallWidth : 42f;
         float height = small ? 40f : IsCrouching ? 50f : 80f;
         LocalBounds = new Box(0, top, width, height);
