@@ -8,8 +8,6 @@ namespace Mario.Game.Entities.Blocks;
 
 public class QuestionBlock : BlockBase
 {
-    private const float BumpHeight = 12f;
-    private const float BumpDuration = 0.15f;
     private float bumpTimer;
 
     protected override Vector2 DrawPosition
@@ -17,7 +15,7 @@ public class QuestionBlock : BlockBase
         get
         {
             float offset = bumpTimer > 0f
-                ? MathF.Sin((1f - bumpTimer / BumpDuration) * MathF.PI) * BumpHeight
+                ? MathF.Sin((1f - bumpTimer / GameConstants.BumpDuration) * MathF.PI) * GameConstants.BumpHeight
                 : 0f;
             return Position - new Vector2(0f, offset);
         }
@@ -56,7 +54,7 @@ public class QuestionBlock : BlockBase
         if (isUsed)
             return;
 
-        bumpTimer = BumpDuration;
+        bumpTimer = GameConstants.BumpDuration;
         ItemType? reward = GetReward();
 
         if (reward.HasValue)

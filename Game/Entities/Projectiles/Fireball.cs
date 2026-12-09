@@ -22,7 +22,7 @@ public class Fireball : IProjectile
     public float BounceSpeed { get; }
     public bool CollisionEnabled => Active && !dead;
     public ICollider.BlockingModes BlockingMode => ICollider.BlockingModes.None;
-    public Box Bounds => new Box(Position.X, Position.Y, 24, 24);
+    public Box Bounds => new Box(Position.X, Position.Y, GameConstants.HalfTileSize, GameConstants.HalfTileSize);
     public bool Active { get; private set; }
 
     public float GravityScale => dead ? 0f : 1f;

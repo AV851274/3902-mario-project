@@ -9,7 +9,6 @@ namespace Mario.Game.Rendering;
 
 public sealed class WorldRenderer : IDisposable
 {
-    private const int WaterTopY = 48;
     private static readonly Color WaterColor = new(0x42, 0x42, 0xFF);
 
     private readonly GraphicsDevice graphicsDevice;
@@ -71,7 +70,7 @@ public sealed class WorldRenderer : IDisposable
 
         // Water is behind entities and uses the world camera transform.
         if (underwater)
-            spriteBatch.Draw(pixel, new Rectangle(0, WaterTopY, levelWidth, levelHeight - WaterTopY), WaterColor);
+            spriteBatch.Draw(pixel, new Rectangle(0, GameConstants.TileSize, levelWidth, levelHeight - GameConstants.TileSize), WaterColor);
 
         entities.Draw(spriteBatch);
 

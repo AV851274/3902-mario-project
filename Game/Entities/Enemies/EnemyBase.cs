@@ -28,7 +28,7 @@ public abstract class EnemyBase : IEnemy, IPhysicsBody
     public virtual ICollider.BlockingModes BlockingMode => ICollider.BlockingModes.None;
     public virtual bool canBeStomped => true;
     public Box Bounds => new Box(Position.X, Position.Y, width, height);
-    public virtual bool Active => Position.Y <= 1000f;
+    public virtual bool Active => Position.Y <= GameConstants.FallOffScreenY;
     public bool CollisionEnabled => Active && !IsDefeated;
     public virtual bool IsDefeated => DefeatedByFireball || DefeatedByShell;
     public virtual bool CanHurtPlayer => !IsDefeated;
@@ -51,7 +51,7 @@ public abstract class EnemyBase : IEnemy, IPhysicsBody
             return;
 
         DefeatedByFireball = true;
-        Velocity = new Vector2(0f, -200f);
+        Velocity = new Vector2(0f, GameConstants.EnemyBounceSpeed);
         IsOnGround = false;
     }
 
@@ -61,7 +61,7 @@ public abstract class EnemyBase : IEnemy, IPhysicsBody
             return;
 
         DefeatedByShell = true;
-        Velocity = new Vector2(0f, -200f);
+        Velocity = new Vector2(0f, GameConstants.EnemyBounceSpeed);
         IsOnGround = false;
     }
 

@@ -11,8 +11,6 @@ public class Bowser : EnemyBase
 {
     private readonly IEntitySpawner spawner;
 
-    private const float WalkSpeed = 30f;
-    private const float JumpSpeed = -500f;
     private const int Width = 80;
     private const int Height = 80;
     private const float fireMin = 1.5f; 
@@ -40,7 +38,7 @@ public class Bowser : EnemyBase
     {
         this.spawner = spawner;
         IsOnGround = true;
-        Velocity = new Vector2(-WalkSpeed, 0f);
+        Velocity = new Vector2(-GameConstants.SlowWalkSpeed, 0f);
     }
 
     public override void Draw(SpriteBatch spriteBatch)
@@ -82,7 +80,7 @@ public class Bowser : EnemyBase
 
             if (IsOnGround && Random.Shared.NextDouble() < 0.01) // 1% chance to jump each frame
             {
-                Velocity = new Vector2(Velocity.X, JumpSpeed);
+                Velocity = new Vector2(Velocity.X, GameConstants.JumpSpeed);
                 IsOnGround = false;
             }
 
