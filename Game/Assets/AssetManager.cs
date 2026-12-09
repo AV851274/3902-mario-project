@@ -18,21 +18,23 @@ public sealed class AssetManager
     private static readonly JsonSerializerOptions JsonOptions =
         new() { PropertyNamingPolicy = Naming, IncludeFields = true };
 
+    private readonly ContentManager content;
     private readonly Dictionary<string, Texture2D> textures;
-    private readonly Dictionary<string, SoundEffect> sounds;
-    private readonly Dictionary<string, Song> music;
+    private readonly Dictionary<string, string> soundPaths;
+    private readonly Dictionary<string, string> musicPaths;
     private readonly Dictionary<string, SpriteFont> fonts;
     private readonly Dictionary<string, Dictionary<string, SpriteDefinition>> sprites = [];
 
     // The game owns ContentManager and releases its cached resources.
     public AssetManager(ContentManager content, string manifestFile)
     {
+        this.content = content;
         string path = Path.Combine(content.RootDirectory, manifestFile);
         var manifest = ReadJson<AssetManifest>(path);
 
         textures = LoadAssets<Texture2D>(content, manifest.Textures);
-        sounds = LoadAssets<SoundEffect>(content, manifest.Sounds);
-        music = LoadAssets<Song>(content, manifest.Music);
+        soundPaths = manifest.Sounds;
+        musicPaths = manifest.Music;
         fonts = LoadAssets<SpriteFont>(content, manifest.Fonts);
 
         // Sprite definition file paths are relative to the manifest's directory.
@@ -47,11 +49,12 @@ public sealed class AssetManager
     // Definitions are grouped by category, e.g. ("mario", "small.swimming").
     public SpriteDefinition GetSpriteDefinition(string category, string id) => sprites[category][id];
 
-    // Getters return loaded resources; they do not reload or create copies.
     public Texture2D GetTexture(string id) => textures[id];
-    public SoundEffect GetSound(string id) => sounds[id];
-    public Song GetMusic(string id) => music[id];
     public SpriteFont GetFont(string id) => fonts[id];
+
+    // The legacy backend loads OGG assets on demand through ContentManager's cache.
+    public SoundEffect GetSound(string id) => content.Load<SoundEffect>(soundPaths[id]);
+    public Song GetMusic(string id) => content.Load<Song>(musicPaths[id]);
 
     private static Dictionary<string, T> LoadAssets<T>(ContentManager content, Dictionary<string, string> names)
     {
