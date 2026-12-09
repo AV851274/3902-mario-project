@@ -8,28 +8,30 @@ namespace Mario.Game.Audio.Midi;
 // Schedules one monophonic SF2 oscillator shared by music and sound effects.
 internal sealed class MidiOscillator
 {
-    private const int Channel = 0;
-    private const int MidiChannel = Channel + 1;
+    private const int MidiChannel = 1;
     private const int PitchBendRangeSemitones = 12;
     private const long NoFrame = long.MaxValue;
 
     private readonly SoundFontSampler sampler;
     private readonly MidiScore.Part music;
+    private readonly float[] scratch;
 
+    // Absolute start frame of the music. NoFrame means the music is stopped.
     private long musicStart = NoFrame;
+    // Total ticks in completed loops and the next event in the current loop.
     private long loopTick;
     private int musicIndex;
-    private NoteOnEvent? musicNote;
-    private NoteOnEvent? playingNote;
 
+    // An active effect owns this oscillator until soundEnd. Both bounds are absolute PCM frames.
     private MidiScore.Part? sound;
     private long soundStart;
     private long soundEnd = NoFrame;
     private int soundIndex;
 
-    public MidiOscillator(SoundFont font, int patch, MidiScore.Part music)
+    public MidiOscillator(SoundFont font, int patch, MidiScore.Part music, int bufferSamples)
     {
         this.music = music;
+        scratch = new float[bufferSamples];
         sampler = new SoundFontSampler(font, MidiScore.SampleRate, maxVoices: 1);
         sampler.Reverb.Bypass = true;
         sampler.Chorus.Bypass = true;
@@ -48,28 +50,26 @@ internal sealed class MidiOscillator
     {
         if (sound is null)
         {
-            SetNote(null);
+            sampler.AllNotesOff();
             CenterPitch();
         }
 
         musicStart = frame;
         loopTick = 0;
         musicIndex = 0;
-        musicNote = null;
     }
 
     public void StopMusic()
     {
         if (sound is null)
-            SetNote(null);
+            sampler.AllNotesOff();
 
         musicStart = NoFrame;
-        musicNote = null;
     }
 
-    public void Play(MidiScore.Part part, long frame)
+    public void PlaySfx(MidiScore.Part part, long frame)
     {
-        SetNote(null);
+        sampler.AllNotesOff();
         CenterPitch();
         sound = part;
         soundStart = frame;
@@ -77,19 +77,20 @@ internal sealed class MidiOscillator
         soundIndex = 0;
     }
 
-    public void Mix(long frame, Span<float> destination, Span<float> scratch, bool musicMuted)
+    public void Mix(long frame, Span<float> destination, bool musicMuted)
     {
         long end = frame + destination.Length / 2;
         int offset = 0;
         while (frame < end)
         {
-            AdvanceMusic(frame);
+            // An effect ending on this frame releases the oscillator before the music events.
             AdvanceSound(frame);
+            AdvanceMusic(frame);
             // Render up to the next event so notes and bends can take effect inside a buffer.
             long next = Math.Min(end, Math.Min(NextMusicFrame, NextSoundFrame));
             next = Math.Min(next, soundEnd);
             int samples = (int)(next - frame) * 2;
-            Span<float> segment = scratch[..samples];
+            Span<float> segment = scratch.AsSpan(0, samples);
             sampler.Read(segment);
 
             if (!musicMuted || sound is not null)
@@ -115,68 +116,37 @@ internal sealed class MidiOscillator
 
     private void AdvanceMusic(long frame)
     {
-        NoteOnEvent? previous = musicNote;
         while (NextMusicFrame == frame)
         {
             if (musicIndex == music.Events.Length)
             {
                 loopTick += music.LengthTicks;
                 musicIndex = 0;
-                musicNote = null;
+                if (sound is null)
+                    sampler.AllNotesOff();
             }
             else
             {
-                musicNote = UpdateNote(musicNote, music.Events[musicIndex++]);
+                // Keep the music cursor moving while the effect occupies the oscillator.
+                MidiEvent midiEvent = music.Events[musicIndex++];
+                if (sound is null)
+                    sampler.ProcessMidiEvent(midiEvent);
             }
         }
-
-        // The music keeps its position and held note even while this OSC plays an effect.
-        if (sound is null && previous != musicNote)
-            SetNote(musicNote);
     }
 
     private void AdvanceSound(long frame)
     {
         while (sound is not null && NextSoundFrame == frame)
-        {
-            MidiEvent midiEvent = sound.Events[soundIndex++];
-            if (midiEvent is NoteEvent)
-                SetNote(UpdateNote(playingNote, midiEvent));
-            else
-                sampler.ProcessMidiEvent(midiEvent);
-        }
+            sampler.ProcessMidiEvent(sound.Events[soundIndex++]);
 
         if (frame == soundEnd)
         {
-            SetNote(null);
+            sampler.AllNotesOff();
             sound = null;
             soundEnd = NoFrame;
-            // Resume the music at its current playhead with a centered pitch wheel.
             CenterPitch();
-            SetNote(musicNote);
         }
-    }
-
-    private static NoteOnEvent? UpdateNote(NoteOnEvent? current, MidiEvent midiEvent)
-    {
-        if (midiEvent is NoteOnEvent { Velocity: > 0 } note)
-            return note;
-
-        // A note-off for an earlier note must leave its replacement playing.
-        return ReferenceEquals(current?.OffEvent, midiEvent) ? null : current;
-    }
-
-    private void SetNote(NoteOnEvent? note)
-    {
-        if (playingNote == note)
-            return;
-
-        if (playingNote is not null)
-            sampler.NoteOff(Channel, playingNote.NoteNumber);
-        if (note is not null)
-            sampler.NoteOn(Channel, note.NoteNumber, note.Velocity);
-
-        playingNote = note;
     }
 
     private void CenterPitch() =>

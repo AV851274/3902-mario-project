@@ -24,7 +24,6 @@ internal sealed class MidiGameAudio : IGameAudio, IDisposable
     private readonly DynamicSoundEffectInstance output;
     private readonly LimiterEffect limiter = new();
     private readonly float[] mix = new float[FramesPerBuffer * Channels];
-    private readonly float[] scratch = new float[FramesPerBuffer * Channels];
     private readonly byte[] pcm = new byte[FramesPerBuffer * Channels * sizeof(short)];
 
     // The next frame to synthesize. MonoGame may still be playing earlier frames.
@@ -43,7 +42,7 @@ internal sealed class MidiGameAudio : IGameAudio, IDisposable
         var font = new SoundFont(fontStream);
         oscillators = new MidiOscillator[score.Music.Length];
         for (int i = 0; i < oscillators.Length; i++)
-            oscillators[i] = new MidiOscillator(font, i, score.Music[i]);
+            oscillators[i] = new MidiOscillator(font, i, score.Music[i], mix.Length);
 
         limiter.Configure(WaveFormat.CreateIeeeFloatWaveFormat(MidiScore.SampleRate, Channels));
         output = new DynamicSoundEffectInstance(MidiScore.SampleRate, AudioChannels.Stereo);
@@ -68,7 +67,7 @@ internal sealed class MidiGameAudio : IGameAudio, IDisposable
     {
         if (sound == SoundType.Death)
             PlayDeathAudio();
-        else if (!deathEnd.HasValue)
+        else if (deathEnd is null)
             PlayCue(score.GetCue(sound));
     }
 
@@ -80,6 +79,7 @@ internal sealed class MidiGameAudio : IGameAudio, IDisposable
         PlayCue(cue);
     }
 
+    // Currently stop the music only.
     public void PlayFlagpoleAudio()
     {
         restartAfterDeath = false;
@@ -100,7 +100,7 @@ internal sealed class MidiGameAudio : IGameAudio, IDisposable
         for (int i = 0; i < oscillators.Length; i++)
         {
             if (cue.Parts[i] is { } part)
-                oscillators[i].Play(part, frame);
+                oscillators[i].PlaySfx(part, frame);
         }
 
         EnsurePlaying();
@@ -163,7 +163,7 @@ internal sealed class MidiGameAudio : IGameAudio, IDisposable
     private void Mix(Span<float> samples)
     {
         foreach (var oscillator in oscillators)
-            oscillator.Mix(frame, samples, scratch, musicMuted);
+            oscillator.Mix(frame, samples, musicMuted);
 
         frame += samples.Length / Channels;
     }
