@@ -1,0 +1,21 @@
+Code Review of GameConstants.cs by Aakash Vatti
+Code authored by: Michael Sidoti
+Day of Code Review: 12/09/2026
+Sprint 5
+
+Minutes spent on review: 20
+
+Readability: 9/10
+
+Overall, GameConstants.cs is short and easy to understand. The constants have descriptive names like 
+NormalWalkSpeed, EnemyBounceSpeed, and BumpDuration, making it clear what each value is used for. One small 
+improvement would be to separate the constants into categories such as entity sizes, movement, and screen 
+offsets. Some comments explaining the units of speed and duration would also be helpful.
+
+Maintainability/Quality: 8.5/10
+
+Having commonly used constants in one file makes it easier to adjust gameplay values without having to go 
+through multiple classes. It also helps reduce the number of magic numbers throughout the project. One small 
+issue is that HalfTileSize is hardcoded to 24 instead of being calculated using TileSize / 2. If TileSize were 
+changed in the future, someone would also have to remember to update HalfTileSize. Other than that, the class 
+is simple and easy to maintain.
