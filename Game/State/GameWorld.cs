@@ -113,7 +113,8 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
         renderer.ConfigureRoom(
             level.width,
             level.height,
-            underwater
+            underwater,
+            roomManager.IsUnderground
         );
 
         IPlayer mario = new Player(spriteFactory, this, audio, marioSpawn);

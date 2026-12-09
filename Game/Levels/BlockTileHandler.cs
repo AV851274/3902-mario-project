@@ -119,6 +119,9 @@ internal sealed class BlockTileHandler : ILevelTileHandler
             case "blueCastleGround":
                 blocks.Add(blockFactory.Create(BlockType.blueCastleGround, position));
                 return true;
+            case "?r":
+                blocks.Add(blockFactory.Create(BlockType.Mystery, position));
+                return true;
             default:
                 return false;
         }

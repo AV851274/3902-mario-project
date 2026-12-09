@@ -21,6 +21,7 @@ public sealed class WorldRenderer : IDisposable
     private int levelWidth;
     private int levelHeight;
     private bool underwater;
+    private bool underground;
     private bool showHitboxes;
 
     public WorldRenderer(
@@ -37,11 +38,12 @@ public sealed class WorldRenderer : IDisposable
         pixel.SetData(new[] { Color.White });
     }
 
-    public void ConfigureRoom(int width, int height, bool underwater)
+    public void ConfigureRoom(int width, int height, bool underwater, bool underground)
     {
         levelWidth = width;
         levelHeight = height;
         this.underwater = underwater;
+        this.underground = underground;
         // Recreate the camera to reset its position and fit the room height.
         camera = new Camera2D(graphicsDevice.Viewport.Height / (float)height);
     }
@@ -57,8 +59,7 @@ public sealed class WorldRenderer : IDisposable
     public void Draw(GameEntities entities)
     {
         ArgumentNullException.ThrowIfNull(entities);
-        graphicsDevice.Clear(Color.CornflowerBlue);
-
+        graphicsDevice.Clear(underground ? Color.Black : Color.CornflowerBlue);
         spriteBatch.Begin(
             SpriteSortMode.Deferred,
             null,
