@@ -44,7 +44,7 @@ public class LevelLoader
                 if (tile is "" or ".") continue;
                 if (tile == "M")
                 {
-                    marioSpawn = position;
+                    marioSpawn = position + new Vector2(0f, 6f);
                     continue;
                 }
 
