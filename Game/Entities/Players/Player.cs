@@ -244,6 +244,7 @@ public class Player : IPlayer
             {
                 playerAudio.PlayDeath();
             }
+
             Died?.Invoke();
             return;
         }
@@ -256,12 +257,14 @@ public class Player : IPlayer
         else
             body.Update(gameTime);
 
+        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        playerAudio.Update(deltaTime);
         if (!flagpoleHandler.IsSliding && body.JumpedThisFrame)
         {
             playerAudio.PlayJump(MarioPowerState.Power, isSwimming);
         }
+
         facingDirection = body.FacingDirection;
-        float deltaTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
         UpdateGrapple(deltaTime);
         appearance.Update(gameTime);
         invincibleTimer = Math.Max(0f, invincibleTimer - deltaTime);

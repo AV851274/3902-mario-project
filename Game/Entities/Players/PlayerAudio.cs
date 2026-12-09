@@ -6,7 +6,9 @@ namespace Mario.Game.Entities.Players;
 
 internal sealed class PlayerAudio
 {
+    private const float SwimSoundCooldown = 0.4f;
     private readonly IGameAudio audio;
+    private float swimSoundTimer;
 
     internal PlayerAudio(IGameAudio audio)
     {
@@ -21,14 +23,23 @@ internal sealed class PlayerAudio
 
     public void PlayFireball() => audio.PlaySound(SoundType.Fireball);
 
+    public void Update(float deltaTime)
+    {
+        swimSoundTimer = Math.Max(0f, swimSoundTimer - deltaTime);
+    }
+
     public void PlayJump(MarioPower power, bool swimming)
     {
-        SoundType sound = swimming
-            ? SoundType.StompSwim
-            : power == MarioPower.Small
-                ? SoundType.SmallJump
-                : SoundType.BigJump;
+        if (swimming)
+        {
+            if (swimSoundTimer > 0f)
+                return;
 
-        audio.PlaySound(sound);
+            audio.PlaySound(SoundType.StompSwim);
+            swimSoundTimer = SwimSoundCooldown;
+            return;
+        }
+
+        audio.PlaySound(power == MarioPower.Small ? SoundType.SmallJump : SoundType.BigJump);
     }
 }
