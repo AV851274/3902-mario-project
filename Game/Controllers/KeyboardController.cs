@@ -16,6 +16,7 @@ public class KeyboardController : IController
         MoveL,
         MoveR,
         Jump,
+        NoJump,
         DashL,
         DashR,
         StopMoving,
@@ -50,6 +51,7 @@ public class KeyboardController : IController
             { PlayerActions.MoveL, new PlayerMoveCommand(player, Direction.Left) },
             { PlayerActions.MoveR, new PlayerMoveCommand(player, Direction.Right) },
             { PlayerActions.Jump, new PlayerJumpCommand(player) },
+            { PlayerActions.NoJump, new PlayerNoJumpCommand(player) },
             { PlayerActions.DashL, new PlayerDashCommand(player, Direction.Left) },
             { PlayerActions.DashR, new PlayerDashCommand(player, Direction.Right) },
             { PlayerActions.StopMoving, new PlayerStopMovingCommand(player) },
@@ -84,7 +86,6 @@ public class KeyboardController : IController
         bool right = keyboardState.IsKeyDown(Keys.Right) || keyboardState.IsKeyDown(Keys.D);
         bool dash = keyboardState.IsKeyDown(Keys.Space) || keyboardState.IsKeyDown(Keys.LeftShift);
         bool jumpHeld = keyboardState.IsKeyDown(Keys.Up) || keyboardState.IsKeyDown(Keys.W);
-        player.BodyAction.SetJumpHeld(jumpHeld);
 
         PlayerActions action;
 
@@ -98,6 +99,8 @@ public class KeyboardController : IController
 
         if (jumpHeld)
             playerCommands[PlayerActions.Jump].Execute();
+        else
+            playerCommands[PlayerActions.NoJump].Execute();
 
         if (keyboardState.IsKeyDown(Keys.Down) || keyboardState.IsKeyDown(Keys.S))
             playerCommands[PlayerActions.Crouch].Execute();
