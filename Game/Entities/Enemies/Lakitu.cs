@@ -20,8 +20,6 @@ public class Lakitu : EnemyBase, IPlayerFollower
     private const float FollowAcceleration = 200f;
     private const float FollowDistance = 120f;
     private const float LeadTime = 0.3f;
-    private const int Width = 40;
-    private const int Height = 60;
 
     private const float EggThrowDuration = 0.4f;
 
@@ -47,7 +45,7 @@ public class Lakitu : EnemyBase, IPlayerFollower
     }
 
     public Lakitu(ISprite sprite, Vector2 initialPosition, IEntitySpawner spawner)
-        : base(sprite, initialPosition, Width, Height)
+        : base(sprite, initialPosition, GameConstants.SmallEnemyWidth, GameConstants.TallEnemyHeight)
     {
         this.spawner = spawner;
         Velocity = Vector2.Zero;

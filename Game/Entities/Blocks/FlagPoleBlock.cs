@@ -10,6 +10,6 @@ public sealed class FlagPoleBlock : BlockBase
 
     public FlagPoleBlock(ISprite sprite, Vector2 position) : base(sprite, BlockType.FlagPole, position) { }
 
-    public override Box Bounds => new(Position.X, Position.Y, Size, Height);
+    public override Box Bounds => new(Position.X, Position.Y, GameConstants.TileSize, Height);
     public override ICollider.BlockingModes BlockingMode => ICollider.BlockingModes.ThroughWalls;
 }

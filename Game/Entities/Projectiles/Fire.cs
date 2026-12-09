@@ -42,7 +42,7 @@ public class Fire : IProjectile
             Active = false;
             return;
         }
-        if ((int) Position.Y % 48 != 0)
+        if ((int) Position.Y % GameConstants.TileSize != 0)
         {
             Position = new Vector2(Position.X, Position.Y + 1);
         }

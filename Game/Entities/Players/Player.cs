@@ -16,7 +16,6 @@ public class Player : IPlayer
     private readonly PlayerAudio playerAudio;
     private const float InvincibleDuration = 1.5f;
     private const float DeathJumpSpeed = 500f;
-    private const float FallOffScreenY = 1000f;
     private const float PullSpeed = 700f;
     private const float MaxPullTime = 0.75f;
     private const float ArriveDistance = 56f;
@@ -237,7 +236,7 @@ public class Player : IPlayer
     {
         body.UpdateBounds(MarioPowerState.Power);
 
-        if (Position.Y > FallOffScreenY)
+        if (Position.Y > GameConstants.FallOffScreenY)
         {
             // Falling into a pit skips the death animation, so the death starts here
             if (!isDying)

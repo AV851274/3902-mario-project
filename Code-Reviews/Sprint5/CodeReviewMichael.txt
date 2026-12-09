@@ -1,0 +1,21 @@
+Code Review of Mystery Block
+Code Review By: Michael Sidoti
+Code Written By: Aakash Vatti
+Day of Code Review: 12/09/2026
+Minutes Spent on it: 28
+
+Readability: 9/10
+
+MysteryBlock if short and direct to the point. It extends
+QuestionBlock and because it only overrides GetReward(), it is easy to 
+understand what it does.
+
+There are a few magic numbers in GetReward(): 100, 40, 70, and 90. It would
+be useful to know what each threshold is actually for.
+
+Maintainability/Quality: 8/10
+
+The main maintainability probelm with the threshold. If the
+probabilities change, the code requires someone to inspect and update multiple
+unexplained numbers. Something likeLocal enum-based reward table would make
+the probabilities clearer.

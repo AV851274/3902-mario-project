@@ -19,7 +19,7 @@ public class Egg : IProjectile
     public bool CollisionEnabled => true;
     public Vector2 Position { get; set; }
     public ICollider.BlockingModes BlockingMode => ICollider.BlockingModes.None;
-    public Box Bounds => new Box(Position.X, Position.Y, 40, 40);
+    public Box Bounds => new Box(Position.X, Position.Y, GameConstants.SmallEntitySize, GameConstants.SmallEntitySize);
     public bool Active { get; private set; }
     public Vector2 Velocity { get; set; }
 

@@ -7,8 +7,6 @@ namespace Mario.Game.Entities.Enemies;
 
 public class Podoboo : EnemyBase
 {
-    private const int Width = 40;
-    private const int Height = 40;
     private const float waitingY = 720f;
     private const float jumpDelay = 3f;
     private float JumpTimer;
@@ -20,7 +18,7 @@ public class Podoboo : EnemyBase
     public override ICollider.BlockingModes BlockingMode => ICollider.BlockingModes.ThroughWalls;
 
     public Podoboo(ISprite sprite, Vector2 initialPosition)
-        : base(sprite, initialPosition, Width, Height)
+        : base(sprite, initialPosition, GameConstants.SmallEnemyWidth, GameConstants.SmallEnemyHeight)
     {
         float jumpDistance = Math.Max(0f, waitingY - initialPosition.Y);
         jumpSpeed = -(float)Math.Sqrt(2000f * jumpDistance);

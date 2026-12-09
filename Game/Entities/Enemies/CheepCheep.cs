@@ -13,7 +13,6 @@ public class CheepCheep : EnemyBase
     public override ICollider.BlockingModes BlockingMode => ICollider.BlockingModes.ThroughWalls;
     public override float GravityScale => IsDefeated ? 0.2f : 0f;
     private float SwimSpeed = 60f;
-    private const int Size = 40;
     private const float bobHeight = 7f;
     private const float boundSize = 75f;
     private const float turnAcc = 1f;
@@ -28,7 +27,7 @@ public class CheepCheep : EnemyBase
     private FishColor fishColor;
 
     public CheepCheep(ISprite sprite, Vector2 initialPosition, FishColor color)
-        : base(sprite, initialPosition, Size, Size)
+        : base(sprite, initialPosition, GameConstants.SmallEnemyWidth, GameConstants.SmallEnemyHeight)
     {
         fishColor = color;
         if (color == FishColor.Green)

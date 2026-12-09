@@ -12,8 +12,6 @@ namespace Mario.Game.Entities.Enemies;
 public class FireBar : StaticEnemyBase
 {
     private float angle; //angle in radians
-    private const int Width = 24;
-    private const int Height = 24;
     private int isClockwise = 0;
     private float RotationSpeed => isClockwise == 1 ? 1.5f : -1.5f;
     private Vector2[] fireballPositions;
@@ -22,7 +20,7 @@ public class FireBar : StaticEnemyBase
     public override bool canBeStomped => false;
 
     public FireBar(ISprite sprite, Vector2 initialPosition, int length, int clockwise)
-        : base(sprite, initialPosition, Width, Height)
+        : base(sprite, initialPosition, GameConstants.HalfTileSize, GameConstants.HalfTileSize)
     {
         if (length <= 1)
             throw new ArgumentOutOfRangeException(nameof(length), "FireBar length must be at least 2.");
@@ -38,7 +36,7 @@ public class FireBar : StaticEnemyBase
     {
         Box[] bounds = new Box[fireballPositions.Length];
         for (int i = 0; i < fireballPositions.Length; i++)
-            bounds[i] = new Box(fireballPositions[i].X, fireballPositions[i].Y, Width, Height);
+            bounds[i] = new Box(fireballPositions[i].X, fireballPositions[i].Y, GameConstants.HalfTileSize, GameConstants.HalfTileSize);
 
         return bounds;
     }
@@ -47,7 +45,7 @@ public class FireBar : StaticEnemyBase
     {
         Box[] bounds = new Box[previousFireballPositions.Length];
         for (int i = 0; i < previousFireballPositions.Length; i++)
-            bounds[i] = new Box(previousFireballPositions[i].X, previousFireballPositions[i].Y, Width, Height);
+            bounds[i] = new Box(previousFireballPositions[i].X, previousFireballPositions[i].Y, GameConstants.HalfTileSize, GameConstants.HalfTileSize);
 
         return bounds;
     }
@@ -67,7 +65,7 @@ public class FireBar : StaticEnemyBase
     {
         Vector2 direction = new Vector2(MathF.Cos(angle), MathF.Sin(angle));
         for (int i = 0; i < fireballPositions.Length; i++)
-            fireballPositions[i] = Position + direction * Width * (i + 1);
+            fireballPositions[i] = Position + direction * GameConstants.HalfTileSize * (i + 1);
     }
 
     public override void Draw(SpriteBatch spriteBatch)

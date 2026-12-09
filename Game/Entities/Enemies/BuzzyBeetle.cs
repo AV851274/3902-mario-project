@@ -8,11 +8,6 @@ namespace Mario.Game.Entities.Enemies;
 
 public class BuzzyBeetle : EnemyBase
 {
-    private const float WalkSpeed = 60f;
-    private const float KickSpeed = 6 * WalkSpeed;
-    private const float KickGraceTime = 0.25f;
-    private const int Width = 40;
-    private const int Height = 40;
 
     // private float leftBound;
     // private float rightBound;
@@ -27,9 +22,9 @@ public class BuzzyBeetle : EnemyBase
     public override bool CanHurtPlayer => !IsDefeated && (!isStomped || (isKicked && kickGraceTimer <= 0f));
 
     public BuzzyBeetle(ISprite sprite, Vector2 initialPosition)
-        : base(sprite, initialPosition, Width, Height)
+        : base(sprite, initialPosition, GameConstants.SmallEnemyWidth, GameConstants.SmallEnemyHeight)
     {
-        Velocity = new Vector2(-WalkSpeed, 0f);
+        Velocity = new Vector2(-GameConstants.NormalWalkSpeed, 0f);
         // leftBound = initialPosition.X - patrolDistance;
         // rightBound = initialPosition.X + patrolDistance;
     }
@@ -60,7 +55,7 @@ public class BuzzyBeetle : EnemyBase
             Velocity = new Vector2(0f, Velocity.Y);
         else if (isKicked && Velocity.X == 0f)
             Velocity =
-                new Vector2(KickSpeed * (facingDirection == Direction.Left ? -1 : 1), Velocity.Y);
+                new Vector2(GameConstants.NormalWalkSpeed * GameConstants.KickSpeedMultiplier * (facingDirection == Direction.Left ? -1 : 1), Velocity.Y);
 
         sprite.UpdateAnimation(gameTime);
     }
@@ -78,8 +73,8 @@ public class BuzzyBeetle : EnemyBase
         else if (!isKicked)
         {
             isKicked = true;
-            kickGraceTimer = KickGraceTime;
-            Velocity = new Vector2(KickSpeed *
+            kickGraceTimer = GameConstants.KickGraceTime;
+            Velocity = new Vector2(GameConstants.NormalWalkSpeed * GameConstants.KickSpeedMultiplier *
                                    (facingDirection == Direction.Left ? -1 : 1), Velocity.Y);
         }
         else

@@ -18,10 +18,6 @@ public class HammerBro : EnemyBase
 {
     private readonly IEntitySpawner spawner;
 
-    private const float WalkSpeed = 30f;
-    private const float JumpSpeed = -500f;
-    private const int Width = 40;
-    private const int Height = 60;
 
     private bool isStomped;
 
@@ -40,11 +36,11 @@ public class HammerBro : EnemyBase
     private const float HammerThrowDuration = 0.4f;
 
     public HammerBro(ISprite sprite, Vector2 initialPosition, IEntitySpawner spawner)
-        : base(sprite, initialPosition, Width, Height)
+        : base(sprite, initialPosition, GameConstants.SmallEnemyWidth, GameConstants.TallEnemyHeight)
     {
         this.spawner = spawner;
         IsOnGround = true;
-        Velocity = new Vector2(-WalkSpeed, 0f);
+        Velocity = new Vector2(-GameConstants.SlowWalkSpeed, 0f);
     }
 
     public override void Draw(SpriteBatch spriteBatch)
@@ -76,7 +72,7 @@ public class HammerBro : EnemyBase
 
             if (IsOnGround && Random.Shared.NextDouble() < 0.02) // 2% chance to jump each frame
             {
-                Velocity = new Vector2(Velocity.X, JumpSpeed);
+                Velocity = new Vector2(Velocity.X, GameConstants.JumpSpeed);
                 IsOnGround = false;
             }
 

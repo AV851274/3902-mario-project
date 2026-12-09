@@ -13,8 +13,6 @@ public class BillLauncher : StaticEnemyBase, IPlayerFollower
 {
     private readonly IEntitySpawner spawner;
 
-    private const int Width = 40;
-    private const int Height = 40;
     private const float ShootCooldown = 3f;
     private const float MinShootDistance = 72f;
     private IPlayer target;
@@ -32,7 +30,7 @@ public class BillLauncher : StaticEnemyBase, IPlayerFollower
     }
 
     public BillLauncher(ISprite sprite, Vector2 initialPosition, IEntitySpawner spawner)
-        : base(sprite, initialPosition, Width, Height)
+        : base(sprite, initialPosition, GameConstants.SmallEnemyWidth, GameConstants.SmallEnemyHeight)
     {
         this.spawner = spawner;
     }
