@@ -17,7 +17,7 @@ public class GrappleHook : IProjectile
 
     private enum HookState { Flying, Attached, Returning }
 
-    private static Texture2D pixel;
+    private static Texture2D? pixel;
     private readonly IPlayer owner;
     private HookState state = HookState.Flying;
     private float flightTime;

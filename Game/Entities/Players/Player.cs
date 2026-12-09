@@ -21,7 +21,7 @@ public class Player : IPlayer
     private const float MaxPullTime = 0.75f;
     private const float ArriveDistance = 56f;
     private readonly IEntitySpawner spawner;
-    private GrappleHook grapple;
+    private GrappleHook? grapple;
     private float pullTime;
     private readonly PlayerCollisionHandler collisionHandler;
     private readonly PlayerCombatHandler combatHandler;
@@ -208,7 +208,7 @@ public class Player : IPlayer
             return;
 
         pullTime += deltaTime;
-        Vector2 toHook = grapple.Center - Center;
+        Vector2 toHook = grapple!.Center - Center;
         if (toHook.Length() <= ArriveDistance || pullTime >= MaxPullTime)
         {
             ReleaseGrapple();
