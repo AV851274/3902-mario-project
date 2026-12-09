@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Mario.Game.Assets;
 using Mario.Game.Audio;
+using Mario.Game.Audio.Midi;
 using Mario.Game.Controllers;
 using Mario.Game.Entities.Blocks;
 using Mario.Game.Entities.Items;
@@ -52,7 +53,8 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
         spriteFactory = new SpriteFactory(assets);
         roomManager = new RoomManager(game.Content);
         projectileFactory = new ProjectileFactory(spriteFactory, this);
-        audio = new GameAudio(assets);
+        audio = new MidiGameAudio(game.Content.RootDirectory);
+        // audio = new GameAudio(assets);
         itemFactory = new ItemFactory(spriteFactory, stats, audio);
         blockFactory = new BlockFactory(spriteFactory, itemFactory, this, audio);
         this.game = game;
@@ -83,6 +85,7 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
     {
         stats.Reset();
         InitializeRoom(0);
+        audio.StartRoomMusic();
     }
 
     public void NextRoom() =>
@@ -100,22 +103,22 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
         reloadRoomRequested = false;
         warpRequested = false;
 
-        audio.StartRoomMusic();
-
         var level = roomManager.LoadRoom(roomIndex, gameEntities, spriteFactory, this, itemFactory, blockFactory);
         stats.World = $"1-{roomIndex + 1}";
+        bool underwater = roomManager.IsUnderwater;
+        audio.SetUnderwaterFilter(underwater);
 
         Vector2 marioSpawn = spawn ?? level.spawn;
 
         renderer.ConfigureRoom(
             level.width,
             level.height,
-            roomManager.IsUnderwater,
+            underwater,
             roomManager.IsUnderground
         );
 
         IPlayer mario = new Player(spriteFactory, this, audio, marioSpawn);
-        mario.SetSwimming(roomManager.IsUnderwater);
+        mario.SetSwimming(underwater);
 
         keyboardController = new KeyboardController(game, this, mario, audio);
         mouseController = new MouseController(this, mario, renderer.ScreenToWorld);
@@ -204,6 +207,7 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
                 return;
 
             InitializeRoom(roomManager.CurrentRoom);
+            audio.StartRoomMusic();
         }
 
         if (warpRequested)
@@ -216,6 +220,9 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
     public void Draw() =>
         renderer.Draw(gameEntities);
 
-    public void Dispose() =>
+    public void Dispose()
+    {
+        (audio as IDisposable)?.Dispose();
         renderer.Dispose();
+    }
 }
