@@ -1,0 +1,27 @@
+Code Review of PlayerAudio.cs, PlayerCollisionHandler.cs, PlayerCombatHandler.cs, PlayerFlagpoleHandler.cs
+Code Review By: Justin Kumar
+Code Written By: Michael Sidoti (logic from everyone, he refactored to split Player.cs into more files)
+Day of Code Review: 12/9/2026
+Minutes Spent on it: 45
+
+Readability: 9/10
+
+These files take logic previously held in Player.cs and move it elsewhere to help shorten 
+Player.cs. All of this functionality is easy to read in and of itself since the variable 
+names make everything pretty straightforward. Since all of these files are short, it is also
+easy to understand the full behaviors of each of them and how they work. If anything, I think
+PlayerCollisionHandler.cs could use some comments in the OnCollision() function since the 
+function handles a lot of different interactions (just a comment above each if statement 
+saying what it does would suffice).
+
+
+Maintainability/Quality: 9/10
+
+As mentioned before, these files are all quite short. This makes it both easier to find which
+files have bugs and easier to find which part of the code in the file is causing the bug. 
+This refactor also sets a possible precedent that other new Player features can be added as 
+entirely new files instead of making Player.cs longer, which would help with quality in the 
+long-term. I think the most likely risk in a hypothetical where we keep adding features is 
+that the functions in PlayerCollisionHandler balloon in size and need to be broken apart 
+after more complex functionality is incorporated, but this isn't something that needs to be 
+resolved in the game's current state.
