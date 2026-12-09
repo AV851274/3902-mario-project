@@ -85,6 +85,7 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
     {
         stats.Reset();
         InitializeRoom(0);
+        audio.StartRoomMusic();
     }
 
     public void NextRoom() =>
@@ -102,21 +103,21 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
         reloadRoomRequested = false;
         warpRequested = false;
 
-        audio.StartRoomMusic();
-
         var level = roomManager.LoadRoom(roomIndex, gameEntities, spriteFactory, this, itemFactory, blockFactory);
         stats.World = $"1-{roomIndex + 1}";
+        bool underwater = roomManager.IsUnderwater;
+        audio.SetUnderwaterFilter(underwater);
 
         Vector2 marioSpawn = spawn ?? level.spawn;
 
         renderer.ConfigureRoom(
             level.width,
             level.height,
-            roomManager.IsUnderwater
+            underwater
         );
 
         IPlayer mario = new Player(spriteFactory, this, audio, marioSpawn);
-        mario.SetSwimming(roomManager.IsUnderwater);
+        mario.SetSwimming(underwater);
 
         keyboardController = new KeyboardController(game, this, mario, audio);
         mouseController = new MouseController(this, mario, renderer.ScreenToWorld);
@@ -205,6 +206,7 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
                 return;
 
             InitializeRoom(roomManager.CurrentRoom);
+            audio.StartRoomMusic();
         }
 
         if (warpRequested)

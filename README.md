@@ -83,7 +83,7 @@ Content assets and project files remain at the repository root because the MonoG
 
 Gameplay uses the `IGameAudio` interface for music and sound effects. The legacy `GameAudio` backend plays OGG assets through MonoGame. `GameWorld` currently selects the experimental `MidiGameAudio` backend and keeps the legacy initialization available as a commented line.
 
-The experimental backend plays original MIDI music and sound effects created for this project. Its four monophonic channels (two pulse, one triangle, and one noise) model the corresponding NES audio channels. It uses MIDI cue points to locate each piece of audio, synthesizes it in real time with NAudio and a SoundFont, and streams the 48 kHz stereo mix through MonoGame. Sound effects temporarily take over the channels they share with background music.
+The experimental backend plays original MIDI music and sound effects created for this project. Its four monophonic channels (two pulse, one triangle, and one noise) model the corresponding NES audio channels. It uses MIDI cue points to locate each piece of audio, synthesizes it in real time with NAudio and a SoundFont, and streams the 48 kHz stereo mix through MonoGame. Sound effects temporarily take over the channels they share with background music. In underwater rooms, the experimental backend applies a filter to both music and sound effects.
 
 ## Physics
 

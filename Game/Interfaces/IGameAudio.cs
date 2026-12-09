@@ -9,4 +9,5 @@ public interface IGameAudio
     void PlayFlagpoleAudio();
     void StartRoomMusic();
     void ToggleMusicMute();
+    void SetUnderwaterFilter(bool enabled) { }
 }

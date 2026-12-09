@@ -18,10 +18,20 @@ internal sealed class MidiGameAudio : IGameAudio, IDisposable
     private const int Channels = 2;
     private const int DeathPauseFrames = MidiScore.SampleRate * 250 / 1000;
     private const float MixGain = 0.5f;
+    private const float UnderwaterCutoffHz = 1000f;
 
     private readonly MidiScore score;
     private readonly MidiOscillator[] oscillators;
     private readonly DynamicSoundEffectInstance output;
+    private readonly Equalizer underwaterFilter = new(new EqualizerBand
+    {
+        Type = EqualizerBandType.LowPass,
+        Frequency = UnderwaterCutoffHz,
+        Q = 0.8f,
+    })
+    {
+        Bypass = true,
+    };
     private readonly LimiterEffect limiter = new();
     private readonly float[] mix = new float[FramesPerBuffer * Channels];
     private readonly byte[] pcm = new byte[FramesPerBuffer * Channels * sizeof(short)];
@@ -44,7 +54,9 @@ internal sealed class MidiGameAudio : IGameAudio, IDisposable
         for (int i = 0; i < oscillators.Length; i++)
             oscillators[i] = new MidiOscillator(font, i, score.Music[i], mix.Length);
 
-        limiter.Configure(WaveFormat.CreateIeeeFloatWaveFormat(MidiScore.SampleRate, Channels));
+        var mixFormat = WaveFormat.CreateIeeeFloatWaveFormat(MidiScore.SampleRate, Channels);
+        underwaterFilter.Configure(mixFormat);
+        limiter.Configure(mixFormat);
         output = new DynamicSoundEffectInstance(MidiScore.SampleRate, AudioChannels.Stereo);
         output.BufferNeeded += FillBuffers;
     }
@@ -89,6 +101,8 @@ internal sealed class MidiGameAudio : IGameAudio, IDisposable
 
     public void ToggleMusicMute() => musicMuted = !musicMuted;
 
+    public void SetUnderwaterFilter(bool enabled) => underwaterFilter.Bypass = !enabled;
+
     public void Dispose()
     {
         output.BufferNeeded -= FillBuffers;
@@ -126,6 +140,7 @@ internal sealed class MidiGameAudio : IGameAudio, IDisposable
             for (int i = 0; i < mix.Length; i++)
                 mix[i] *= MixGain;
 
+            underwaterFilter.Process(mix);
             limiter.Process(mix);
 
             for (int i = 0; i < mix.Length; i++)
