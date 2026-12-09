@@ -19,7 +19,8 @@ internal sealed class RoomManager
     private enum LevelTheme
     {
         Overworld,
-        Underwater
+        Underwater,
+        Underground
     }
 
     private enum ReturnBehavior
@@ -55,7 +56,8 @@ internal sealed class RoomManager
         new("fieryOcean1.csv", LevelTheme.Underwater, ReturnBehavior.NeverReturns, 5),
         new("fieryOcean2.csv", LevelTheme.Underwater, ReturnBehavior.NeverReturns, 6),
         new("fieryOcean3.csv", LevelTheme.Underwater, ReturnBehavior.NeverReturns, -1),
-        new("podobooCastle.csv", LevelTheme.Overworld, ReturnBehavior.NeverReturns, -1)
+        new("podobooCastle.csv", LevelTheme.Overworld, ReturnBehavior.NeverReturns, -1),
+        new("treasureRoom.csv", LevelTheme.Underground, ReturnBehavior.UsesReturnPosition, 0)
     };
 
     private readonly ContentManager content;
@@ -64,6 +66,7 @@ internal sealed class RoomManager
     public int CurrentRoom { get; private set; }
     private LevelTheme currentTheme => Rooms[CurrentRoom].Theme;
     public bool IsUnderwater => currentTheme == LevelTheme.Underwater;
+    public bool IsUnderground => currentTheme == LevelTheme.Underground;
 
     public int NextRoomIndex =>
         (CurrentRoom + 1) % Rooms.Length;
@@ -106,11 +109,15 @@ internal sealed class RoomManager
     {
         if (Rooms[CurrentRoom].WarpIndex == -1)
             return (NextRoomIndex, null);
-        
+
         if (Rooms[CurrentRoom].RetBehavior == ReturnBehavior.SavesReturnPosition)
         {
             returnPosition = playerPosition
                 + new Vector2(PipeExitOffset, 0f);
+
+            if (CurrentRoom == 0 && playerPosition.X < 1600f)
+                return (8, null);
+
             return (Rooms[CurrentRoom].WarpIndex, null);
         }
 

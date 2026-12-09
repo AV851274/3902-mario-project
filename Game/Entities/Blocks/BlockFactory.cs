@@ -33,6 +33,11 @@ public sealed class BlockFactory
                 return new QuestionBlock(
                     sprites.Create("blocks", type), sprites.Create("blocks", BlockType.UsedQuestion),
                     position, contents, items, spawner, audio);
+            case BlockType.Mystery:
+                return new MysteryBlock(
+                    sprites.Create("blocks", BlockType.Question),
+                    sprites.Create("blocks", BlockType.UsedQuestion),
+                    position, items, spawner, audio);
             case BlockType.Cloud:
                 return new CloudBlock(sprites.Create("blocks", type), position);
             case BlockType.Bridge:

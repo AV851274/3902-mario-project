@@ -6,7 +6,7 @@ using Microsoft.Xna.Framework;
 
 namespace Mario.Game.Entities.Blocks;
 
-public sealed class QuestionBlock : BlockBase
+public class QuestionBlock : BlockBase
 {
     private const float BumpHeight = 12f;
     private const float BumpDuration = 0.15f;
@@ -47,15 +47,21 @@ public sealed class QuestionBlock : BlockBase
         base.Update(gameTime);
     }
 
+    protected virtual ItemType? GetReward()
+    {
+        return contents;
+    }
     public override void Hit(bool big)
     {
         if (isUsed)
             return;
 
         bumpTimer = BumpDuration;
-        if (contents.HasValue)
+        ItemType? reward = GetReward();
+
+        if (reward.HasValue)
         {
-            ItemType released = contents.Value;
+            ItemType released = reward.Value;
             if (released == ItemType.Mushroom && big)
                 released = ItemType.FireFlower;
 

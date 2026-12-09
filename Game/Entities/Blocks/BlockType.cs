@@ -31,4 +31,5 @@ public enum BlockType
     Wave,
     castleGround,
     blueCastleGround,
+    Mystery,
 }
