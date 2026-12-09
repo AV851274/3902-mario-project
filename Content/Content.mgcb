@@ -13,6 +13,12 @@
 
 #---------------------------------- Content ---------------------------------#
 
+#begin audio/midi/mario.mid
+/copy:audio/midi/mario.mid
+
+#begin audio/midi/ChipTune_NES_4.sf2
+/copy:audio/midi/ChipTune_NES_4.sf2
+
 #begin audio/sfx/bigJump.ogg
 /importer:OggImporter
 /processor:SoundEffectProcessor

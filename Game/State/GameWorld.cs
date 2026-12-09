@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Mario.Game.Assets;
 using Mario.Game.Audio;
+using Mario.Game.Audio.Midi;
 using Mario.Game.Controllers;
 using Mario.Game.Entities.Blocks;
 using Mario.Game.Entities.Items;
@@ -52,7 +53,8 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
         spriteFactory = new SpriteFactory(assets);
         roomManager = new RoomManager(game.Content);
         projectileFactory = new ProjectileFactory(spriteFactory, this);
-        audio = new GameAudio(assets);
+        audio = new MidiGameAudio(game.Content.RootDirectory);
+        // audio = new GameAudio(assets);
         itemFactory = new ItemFactory(spriteFactory, stats, audio);
         blockFactory = new BlockFactory(spriteFactory, itemFactory, this, audio);
         this.game = game;
@@ -215,6 +217,9 @@ public sealed class GameWorld : IEntitySpawner, IGameControls, IDisposable
     public void Draw() =>
         renderer.Draw(gameEntities);
 
-    public void Dispose() =>
+    public void Dispose()
+    {
+        (audio as IDisposable)?.Dispose();
         renderer.Dispose();
+    }
 }
